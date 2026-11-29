@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useVaultStore } from '../../store/useVaultStore';
 import { MobileContainer } from '../../components/layout/MobileContainer';
+import { ensureRoleSession } from '../../services/supabaseClient';
 import {
   Shield,
   IdCard,
@@ -24,14 +25,20 @@ export const WelcomeScreen: React.FC = () => {
 
   const currentNote = GREETINGS[tapCount % GREETINGS.length];
 
+  const handleEnterRole = (targetRole: 'survivor' | 'responder') => {
+    void ensureRoleSession(targetRole === 'survivor' ? 'victim' : 'responder');
+    setRole(targetRole);
+    if (targetRole === 'survivor') {
+      setScreen('s02-setup-pin');
+    }
+  };
+
   return (
     <MobileContainer className="relative bg-gradient-to-b from-[#FAF8FF] via-[#F4F7FF] to-[#FFF5F8] text-slate-800 p-6 flex flex-col justify-between overflow-hidden font-sans min-h-screen select-none">
-      {/* Subtle Background Glow */}
       <div className="absolute -top-16 -right-16 w-80 h-80 bg-[#D1FADF]/45 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 -left-24 w-88 h-88 bg-[#F3E8FF]/45 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-16 -right-16 w-80 h-80 bg-[#FEF3C7]/40 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Top Header */}
       <div className="relative z-10 flex items-center justify-between pt-1">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-[#7E22CE] flex items-center justify-center shadow-xs transition-transform hover:scale-105">
@@ -46,9 +53,7 @@ export const WelcomeScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Centered Body */}
       <div className="relative z-10 my-auto flex flex-col items-center justify-center gap-5 w-full py-2">
-        {/* Hero Card */}
         <div className="w-full bg-white/85 backdrop-blur-md rounded-[32px] p-6 text-center shadow-[0_8px_30px_rgba(0,0,0,0.03)] border border-white space-y-3.5 transition-all duration-300 hover:shadow-[0_12px_35px_rgba(126,34,206,0.06)]">
           <button
             type="button"
@@ -79,15 +84,10 @@ export const WelcomeScreen: React.FC = () => {
           </p>
         </div>
 
-        {/* Action Options */}
         <div className="w-full space-y-3">
-          {/* Option 1: Masuk Ruang Aman */}
           <button
             type="button"
-            onClick={() => {
-              setRole('survivor');
-              setScreen('s02-setup-pin');
-            }}
+            onClick={() => handleEnterRole('survivor')}
             className="w-full p-4 rounded-[26px] bg-[#ECFDF5] hover:bg-[#D1FADF] text-[#065F46] flex items-center justify-between border border-emerald-200/60 shadow-xs active:scale-[0.98] hover:-translate-y-0.5 transition-all duration-200 group cursor-pointer"
           >
             <div className="flex items-center gap-3.5 text-left">
@@ -109,10 +109,9 @@ export const WelcomeScreen: React.FC = () => {
             />
           </button>
 
-          {/* Option 2: Saya Pendamping */}
           <button
             type="button"
-            onClick={() => setRole('responder')}
+            onClick={() => handleEnterRole('responder')}
             className="w-full p-4 rounded-[26px] bg-[#F5F3FF] hover:bg-[#E9D5FF] text-[#6B21A8] flex items-center justify-between border border-purple-200/60 shadow-xs active:scale-[0.98] hover:-translate-y-0.5 transition-all duration-200 group cursor-pointer"
           >
             <div className="flex items-center gap-3.5 text-left">
@@ -136,7 +135,6 @@ export const WelcomeScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Footer Security Assurance */}
       <div className="relative z-10 flex flex-col items-center justify-center gap-1 pb-1">
         <button
           type="button"

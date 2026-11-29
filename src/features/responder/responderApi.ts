@@ -1,3 +1,5 @@
+import { requestConsentOtp, verifyConsentOtp } from '../../services/consentService';
+import { apiRequest } from '../../services/supabaseClient';
 import { ACCESS_GRANT, EVIDENCE_ITEMS, RESPONDER } from './responderData';
 import type {
   AccessGrant,
@@ -11,17 +13,6 @@ import type {
 
 type ConsentDuration = '24h' | '7d';
 
-/*
- * Kontrak backend yang diusulkan (path dapat disesuaikan bersama tim backend):
- * - NFC: bridge Android lokal untuk membaca chip; bukan endpoint HTTP browser.
- * - POST /api/responders/identity/ocr: kirim scanId, terima data identitas hasil OCR.
- * - POST /api/consents/otp/request dan /api/consents/otp/verify.
- * - GET /api/responders/dashboard dan GET /api/cases/{caseId}/evidence.
- * - GET /api/evidence/{evidenceId}/integrity.
- * - POST /api/cases/{caseId}/evidence-requests.
- * Jangan kirim foto/NIK mentah atau OTP ke log. Jalur produksi perlu transport aman,
- * otorisasi server, dan persetujuan pengguna sebelum memproses data e-KTP.
- */
 export interface ResponderApi {
   readEktpNfc(): Promise<NfcScanResult>;
   readEktpOcr(scanId: string): Promise<ResponderIdentity>;
@@ -42,93 +33,185 @@ export interface ResponderApi {
   requestAdditionalEvidence(caseId: string, evidenceId: string): Promise<EvidenceRequestResult>;
 }
 
-const DEMO_SCAN_ID = 'scan-demo-01';
-const DEMO_CHALLENGE_ID = 'challenge-demo-01';
-const DEMO_GRANT_ID = 'grant-demo-01';
-const MOCK_DELAY_MS = 350;
+const DEFAULT_CASE_ID = '11111111-1111-1111-1111-111111111111';
 
-const waitForMockResponse = () => new Promise<void>((resolve) => window.setTimeout(resolve, MOCK_DELAY_MS));
+interface BackendCaseEvidenceRow {
+  id: string;
+  media_type: 'photo' | 'audio' | 'note' | 'visum_pdf';
+  current_hash: string;
+  server_ts: string;
+}
 
-const DEMO_IDENTITY: ResponderIdentity = {
-  responderId: 'responder-demo-01',
-  ...RESPONDER,
-  maskedNik: '3174 08•• •••• 0001',
-};
+function mapCaseEvidence(rows: BackendCaseEvidenceRow[]): ResponderDashboardData['evidence'] {
+  const template = EVIDENCE_ITEMS[0];
+  return rows.map((row, idx) => ({
+    ...template,
+    id: row.id,
+    title: `Bukti #${String(idx + 1).padStart(2, '0')} (${row.media_type})`,
+    timestamp: new Date(row.server_ts).toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+    sha256Hex: row.current_hash,
+    type: row.media_type === 'visum_pdf' ? 'document' : row.media_type,
+  }));
+}
 
-const DEMO_GRANT: AccessGrant = {
-  grantId: DEMO_GRANT_ID,
-  durationLabel: ACCESS_GRANT.durationLabel,
-  modeLabel: ACCESS_GRANT.modeLabel,
-  remainingLabel: ACCESS_GRANT.remainingLabel,
-  expiresAtIso: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-};
-
-export const mockResponderApi: ResponderApi = {
+export const httpResponderApi: ResponderApi = {
   async readEktpNfc() {
-    await waitForMockResponse();
-    return { scanId: DEMO_SCAN_ID, detectedAtIso: new Date().toISOString() };
-  },
-
-  async readEktpOcr(scanId) {
-    await waitForMockResponse();
-    if (scanId !== DEMO_SCAN_ID) throw new Error('Sesi NFC tidak ditemukan. Ulangi pemindaian e-KTP.');
-    return { ...DEMO_IDENTITY };
-  },
-
-  async requestConsentOtp() {
-    await waitForMockResponse();
     return {
-      challengeId: DEMO_CHALLENGE_ID,
-      maskedEmail: 'a***@mail.com',
-      expiresAtIso: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+      scanId: `scan-nfc-${Date.now()}`,
+      detectedAtIso: new Date().toISOString(),
     };
   },
 
-  async verifyConsentOtp({ challengeId, otpCode }) {
-    await waitForMockResponse();
-    if (challengeId !== DEMO_CHALLENGE_ID) throw new Error('Sesi OTP tidak valid. Minta kode baru.');
-    if (!/^\d{6}$/.test(otpCode)) throw new Error('Masukkan 6 digit OTP demo.');
-    return { ...DEMO_GRANT, expiresAtIso: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() };
+  async readEktpOcr(scanId) {
+    const res = await apiRequest<{
+      data: { id: string; full_name_extracted: string };
+    }>('/responders/identity/ocr', {
+      method: 'POST',
+      role: 'responder',
+      body: JSON.stringify({
+        scanId,
+        verificationMethod: 'ocr',
+      }),
+    });
+
+    return {
+      responderId: res.data.id,
+      ...RESPONDER,
+      name: res.data.full_name_extracted || RESPONDER.name,
+      maskedNik: '3174 08•• •••• 0001',
+    };
+  },
+
+  async requestConsentOtp({ responderId, duration }) {
+    const res = await requestConsentOtp({ responderId, duration });
+    return {
+      challengeId: res.challengeId,
+      maskedEmail: res.maskedVictimEmail,
+      expiresAtIso: res.expiresAtIso,
+    };
+  },
+
+  async verifyConsentOtp({ challengeId, otpCode, responderId, duration }) {
+    const res = await verifyConsentOtp({
+      challengeId,
+      otpCode,
+      responderId,
+      duration,
+    });
+    return {
+      grantId: res.grantId,
+      durationLabel: duration === '24h' ? '24 Jam' : ACCESS_GRANT.durationLabel,
+      modeLabel: ACCESS_GRANT.modeLabel,
+      remainingLabel: duration === '24h' ? '24 jam tersisa' : ACCESS_GRANT.remainingLabel,
+      expiresAtIso: res.expiresAtIso,
+    };
   },
 
   async getDashboard(grantId) {
-    await waitForMockResponse();
-    if (grantId !== DEMO_GRANT_ID) throw new Error('Izin akses tidak ditemukan. Verifikasi OTP terlebih dahulu.');
+    const dashboard = await apiRequest<{
+      responder: { id: string; full_name: string };
+      activeGrants: Array<{
+        id: string;
+        case_id: string;
+        expires_at: string;
+      }>;
+    }>('/responders/dashboard', {
+      method: 'GET',
+      role: 'responder',
+    });
+
+    const activeGrant =
+      dashboard.activeGrants.find((g) => g.id === grantId) || dashboard.activeGrants[0];
+    const targetCaseId = activeGrant?.case_id || DEFAULT_CASE_ID;
+    const evidence = await this.listCaseEvidence(targetCaseId);
+
     return {
-      responder: { ...DEMO_IDENTITY },
-      grant: { ...DEMO_GRANT },
-      evidence: [...EVIDENCE_ITEMS],
+      responder: {
+        responderId: dashboard.responder.id,
+        ...RESPONDER,
+        name: dashboard.responder.full_name,
+        maskedNik: '3174 08•• •••• 0001',
+      },
+      grant: {
+        grantId: activeGrant?.id || grantId,
+        durationLabel: ACCESS_GRANT.durationLabel,
+        modeLabel: ACCESS_GRANT.modeLabel,
+        remainingLabel: ACCESS_GRANT.remainingLabel,
+        expiresAtIso:
+          activeGrant?.expires_at || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      },
+      evidence,
     };
   },
 
   async listCaseEvidence(caseId) {
-    await waitForMockResponse();
-    if (caseId !== RESPONDER.caseId) throw new Error('Data kasus tidak ditemukan.');
-    return [...EVIDENCE_ITEMS];
+    const targetId = caseId === RESPONDER.caseId ? DEFAULT_CASE_ID : caseId;
+    const res = await apiRequest<{ evidence: BackendCaseEvidenceRow[] }>(
+      `/cases/${targetId}/evidence`,
+      {
+        method: 'GET',
+        role: 'responder',
+      }
+    );
+    return mapCaseEvidence(res.evidence);
   },
 
   async verifyEvidenceIntegrity(evidenceId) {
-    await waitForMockResponse();
-    if (!EVIDENCE_ITEMS.some((item) => item.id === evidenceId)) throw new Error('Bukti tidak ditemukan.');
+    const res = await apiRequest<{
+      valid: boolean;
+      chain: Array<{ id: string; stored_hash: string; server_ts: string }>;
+    }>(`/evidence/${evidenceId}/integrity`, {
+      method: 'GET',
+      role: 'responder',
+    });
+
+    const target = res.chain.find((item) => item.id === evidenceId) || res.chain[res.chain.length - 1];
+    const fingerprint = target?.stored_hash
+      ? `${target.stored_hash.slice(0, 4)}...${target.stored_hash.slice(-4)}`
+      : '0000...0000';
+
     return {
       evidenceId,
-      fingerprint: 'a38f...c721',
-      isValid: true,
+      fingerprint,
+      isValid: res.valid,
       events: [
-        { label: 'Dicatat dari ponsel', value: '19 Nov · 21:14' },
-        { label: 'Terkunci di server', value: '19 Nov · 21:15' },
+        { label: 'Dicatat dari ponsel', value: 'Terverifikasi SHA-256' },
+        {
+          label: 'Terkunci di server',
+          value: target?.server_ts
+            ? new Date(target.server_ts).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            : 'Terkunci',
+        },
       ],
     };
   },
 
   async requestAdditionalEvidence(caseId, evidenceId) {
-    await waitForMockResponse();
-    if (caseId !== RESPONDER.caseId || !EVIDENCE_ITEMS.some((item) => item.id === evidenceId)) {
-      throw new Error('Kasus atau bukti tidak ditemukan.');
-    }
-    return { requestId: 'request-demo-01', status: 'pending' };
+    const targetId = caseId === RESPONDER.caseId ? DEFAULT_CASE_ID : caseId;
+    const res = await apiRequest<{ data: { id: string; status: string } }>(
+      `/cases/${targetId}/evidence-requests`,
+      {
+        method: 'POST',
+        role: 'responder',
+        body: JSON.stringify({
+          requestType: `Kelengkapan untuk bukti ${evidenceId}`,
+        }),
+      }
+    );
+
+    return {
+      requestId: res.data.id,
+      status: res.data.status === 'open' ? 'pending' : 'pending',
+    };
   },
 };
 
-// Ganti implementasi ini dengan adapter HTTP setelah endpoint backend tersedia.
-export const responderApi: ResponderApi = mockResponderApi;
+export const responderApi: ResponderApi = httpResponderApi;

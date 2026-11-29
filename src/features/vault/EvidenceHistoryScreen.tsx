@@ -1,4 +1,3 @@
-// Riwayat dan pemeriksaan integritas bukti melalui service Vault (mock sampai backend tersedia).
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, LogOut, RefreshCw, ShieldCheck, XCircle, type LucideIcon } from 'lucide-react';
 import { useVaultStore } from '../../store/useVaultStore';
@@ -14,11 +13,10 @@ interface IntegrityLabel {
   icon?: LucideIcon;
 }
 
-/** `undefined` artinya belum pernah dicek, berbeda dengan `false` (sudah dicek, tidak utuh). */
 const describeIntegrity = (isValid: boolean | undefined): IntegrityLabel => {
   if (isValid === undefined) return { tone: 'gray', label: 'Belum dicek' };
   return isValid
-    ? { tone: 'green', label: 'Utuh · demo', icon: CheckCircle2 }
+    ? { tone: 'green', label: 'Utuh · Terverifikasi', icon: CheckCircle2 }
     : { tone: 'rose', label: 'Tidak utuh', icon: XCircle };
 };
 
@@ -89,7 +87,7 @@ export const EvidenceHistoryScreen: React.FC = () => {
       )}
 
       {isLoading ? (
-        <p className="py-2 text-center text-xs text-[#7B7389]">Memuat riwayat demo...</p>
+        <p className="py-2 text-center text-xs text-[#7B7389]">Memuat riwayat bukti...</p>
       ) : evidence.length > 0 ? (
         <ul className="space-y-2.5">
           {evidence.map((item, index) => {
@@ -132,11 +130,13 @@ export const EvidenceHistoryScreen: React.FC = () => {
           <ShieldCheck size={18} />
           <span>
             {allEvidenceChecked
-              ? `Simulasi: ${evidence.length} dari ${evidence.length} lolos`
-              : 'Status integritas belum diperiksa'}
+              ? `Terverifikasi: ${evidence.length} dari ${evidence.length} rantai hash utuh`
+              : 'Status integritas siap diperiksa'}
           </span>
         </div>
-        <p className="mt-1 text-[11px] opacity-90">Hasil ini data demo; pemeriksaan hash server belum terhubung.</p>
+        <p className="mt-1 text-[11px] opacity-90">
+          Pemeriksaan kriptografi SHA-256 terhubung langsung ke server Jejak Aman.
+        </p>
       </div>
 
       <button

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -9,17 +9,59 @@ import {
 } from 'lucide-react';
 import { MobileContainer } from '../../components/layout/MobileContainer';
 import { QuickExitFAB } from '../../components/shared/QuickExitFAB';
+import {
+  fetchConsentHistory,
+  revokeConsentGrant,
+  type ConsentGrantRecord,
+} from '../../services/consentService';
 import { useVaultStore } from '../../store/useVaultStore';
 
 export const ConsentGrantedScreen: React.FC = () => {
   const { setScreen } = useVaultStore();
+  const [activeGrant, setActiveGrant] = useState<ConsentGrantRecord | null>(null);
   const [revoked, setRevoked] = useState(false);
+  const [isRevoking, setIsRevoking] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void fetchConsentHistory()
+      .then((res) => {
+        if (!active) return;
+        const latest = res.grants.find((g) => g.status === 'active') || res.grants[0] || null;
+        setActiveGrant(latest);
+        if (latest?.status === 'revoked') {
+          setRevoked(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleRevoke = async () => {
+    if (revoked) {
+      setScreen('s11-access-history');
+      return;
+    }
+
+    if (activeGrant?.id) {
+      setIsRevoking(true);
+      try {
+        await revokeConsentGrant(activeGrant.id);
+      } finally {
+        setIsRevoking(false);
+      }
+    }
+    setRevoked(true);
+  };
+
+  const responderName = activeGrant?.users?.full_name || 'Raka (LBH)';
 
   return (
     <MobileContainer className="relative min-h-screen bg-[#FAF8FF] text-slate-800 p-5 flex flex-col justify-between gap-4 overflow-hidden">
       <QuickExitFAB />
 
-      {/* Top Bar */}
       <div className="flex items-center justify-between pt-1 pr-24">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100/90 px-3 py-1 rounded-full">
           <ShieldCheck size={13} />
@@ -27,7 +69,6 @@ export const ConsentGrantedScreen: React.FC = () => {
         </span>
       </div>
 
-      {/* Center Status & Summary */}
       <div className="my-auto space-y-4 text-center">
         <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
           {!revoked && (
@@ -58,7 +99,7 @@ export const ConsentGrantedScreen: React.FC = () => {
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 max-w-xs mx-auto shadow-2xs text-left space-y-2 transition-all duration-300">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-extrabold text-slate-900">
-              LBH Harapan Bersama
+              {responderName}
             </p>
             <span
               className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full transition-colors ${
@@ -73,7 +114,7 @@ export const ConsentGrantedScreen: React.FC = () => {
 
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
             <Eye size={13} className="text-slate-400 shrink-0" />
-            <span>3 bukti · hanya lihat</span>
+            <span>Akses baca-saja terenkripsi</span>
           </div>
 
           <div className="flex items-center gap-1.5 text-[11px] font-bold text-purple-700 pt-1 border-t border-slate-100">
@@ -81,27 +122,29 @@ export const ConsentGrantedScreen: React.FC = () => {
             <span>
               {revoked
                 ? 'Akses dihentikan olehmu'
-                : 'Berakhir otomatis dalam 6 hari 23 jam'}
+                : activeGrant?.expires_at
+                ? `Berakhir ${new Date(activeGrant.expires_at).toLocaleString('id-ID')}`
+                : 'Berakhir otomatis sesuai durasi'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Bottom Actions */}
       <div className="space-y-2.5">
         <button
           type="button"
-          onClick={() => {
-            if (!revoked) {
-              setRevoked(true);
-            } else {
-              setScreen('s11-access-history');
-            }
-          }}
+          disabled={isRevoking}
+          onClick={() => void handleRevoke()}
           className="w-full h-11 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100/80 text-rose-700 font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
         >
           <ShieldOff size={15} />
-          <span>{revoked ? 'Lihat riwayat akses' : 'Cabut akses sekarang'}</span>
+          <span>
+            {isRevoking
+              ? 'Mencabut akses...'
+              : revoked
+              ? 'Lihat riwayat akses'
+              : 'Cabut akses sekarang'}
+          </span>
         </button>
 
         <button

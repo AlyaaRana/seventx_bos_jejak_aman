@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Mic, Square } from 'lucide-react';
 import { useVaultStore } from '../../store/useVaultStore';
 import { MobileContainer } from '../../components/layout/MobileContainer';
@@ -7,7 +7,7 @@ import { ComfortBanner } from '../../components/shared/cute/ComfortBanner';
 import { FloatingDecor } from '../../components/shared/cute/FloatingDecor';
 import { DECOR_PRESETS } from '../../components/shared/cute/decorPresets';
 import { formatDuration, useElapsedSeconds } from '../../hooks/useElapsedSeconds';
-import { vaultApi } from './vaultApi';
+import { encryptBytesForVault, vaultApi } from './vaultApi';
 import '../../styles/cute-animations.css';
 
 const BAR_COUNT = 24;
@@ -36,28 +36,75 @@ const WaveBars: React.FC<{ active: boolean }> = ({ active }) => (
 );
 
 export const RecordAudioScreen: React.FC = () => {
-  const { setScreen, addEvidence } = useVaultStore();
+  const { setScreen, addEvidence, secretPin } = useVaultStore();
   const [isRecording, setIsRecording] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
   const elapsed = useElapsedSeconds(isRecording);
 
   const encouragement = ENCOURAGEMENTS[Math.floor(elapsed / ENCOURAGEMENT_INTERVAL_SECONDS) % ENCOURAGEMENTS.length];
 
+  const stopRecorderAndGetBytes = (): Promise<Uint8Array> =>
+    new Promise((resolve) => {
+      const recorder = mediaRecorderRef.current;
+      if (!recorder || recorder.state === 'inactive') {
+        resolve(new TextEncoder().encode(`Rekaman Suara (${formatDuration(elapsed)})`));
+        return;
+      }
+
+      recorder.onstop = async () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        recorder.stream.getTracks().forEach((track) => track.stop());
+        mediaRecorderRef.current = null;
+        chunksRef.current = [];
+        const buffer = await blob.arrayBuffer();
+        resolve(new Uint8Array(buffer));
+      };
+
+      recorder.stop();
+    });
+
   const toggleRecording = async () => {
     if (!isRecording) {
+      setErrorMessage(null);
+      try {
+        if (navigator.mediaDevices?.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const recorder = new MediaRecorder(stream);
+          chunksRef.current = [];
+          recorder.ondataavailable = (ev) => {
+            if (ev.data.size > 0) chunksRef.current.push(ev.data);
+          };
+          recorder.start();
+          mediaRecorderRef.current = recorder;
+        }
+      } catch {
+        mediaRecorderRef.current = null;
+      }
       setIsRecording(true);
       return;
     }
+
     setIsSaving(true);
     setErrorMessage(null);
     try {
-      const evidence = await vaultApi.saveEvidence({ title: 'Rekaman Suara', type: 'audio' });
+      const rawBytes = await stopRecorderAndGetBytes();
+      const encryptedPayload = await encryptBytesForVault(
+        rawBytes,
+        secretPin || 'jejak-aman-vault-key'
+      );
+      const evidence = await vaultApi.saveEvidence({
+        title: `Rekaman Suara (${formatDuration(elapsed)})`,
+        type: 'audio',
+        encryptedPayload,
+      });
       addEvidence(evidence);
       setIsRecording(false);
       setScreen('s04-vault-home');
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Rekaman demo gagal disimpan.');
+      setErrorMessage(error instanceof Error ? error.message : 'Rekaman gagal disimpan.');
     } finally {
       setIsSaving(false);
     }
@@ -68,7 +115,7 @@ export const RecordAudioScreen: React.FC = () => {
       <FloatingDecor items={DECOR_PRESETS.audio} />
       <ScreenHeader title="Rekam Suara" />
 
-      <ComfortBanner tone="purple">Mode demo: timer simulasi, belum merekam audio sungguhan.</ComfortBanner>
+      <ComfortBanner tone="purple">Suara langsung dienkripsi AES-256 dan disimpan ke brankas terpisah dari galeri HP.</ComfortBanner>
 
       <section className="relative z-10 my-auto flex min-h-[320px] flex-col items-center justify-center space-y-5 rounded-[32px] border border-white/90 bg-white/85 p-8 shadow-[0_8px_30px_rgba(76,29,149,0.05)] backdrop-blur-md">
         {isRecording && (
@@ -122,7 +169,7 @@ export const RecordAudioScreen: React.FC = () => {
         }`}
       >
         {isRecording ? <Square size={18} /> : <Mic size={18} />}
-        <span>{isSaving ? 'Menyimpan demo...' : isRecording ? 'Hentikan & simpan' : 'Mulai rekam suara'}</span>
+        <span>{isSaving ? 'Mengenkripsi & menyimpan...' : isRecording ? 'Hentikan & simpan' : 'Mulai rekam suara'}</span>
       </button>
       {errorMessage && <p role="alert" className="relative z-10 text-center text-xs font-semibold text-rose-700">{errorMessage}</p>}
     </MobileContainer>

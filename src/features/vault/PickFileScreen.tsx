@@ -8,7 +8,7 @@ import { FloatingDecor } from '../../components/shared/cute/FloatingDecor';
 import { HeartBurst } from '../../components/shared/cute/HeartBurst';
 import { DECOR_PRESETS } from '../../components/shared/cute/decorPresets';
 import { useHeartBurst } from '../../hooks/useHeartBurst';
-import { vaultApi } from './vaultApi';
+import { encryptBytesForVault, vaultApi } from './vaultApi';
 import '../../styles/cute-animations.css';
 
 interface SavedFile {
@@ -17,10 +17,10 @@ interface SavedFile {
 }
 
 const ACCEPTED_FILES = 'image/*,.pdf,.doc,.docx';
-const SAVED_TIMESTAMP = 'Tersimpan aman · Hari ini';
+const SAVED_TIMESTAMP = 'Terenkripsi & terkunci di server';
 
 export const PickFileScreen: React.FC = () => {
-  const { addEvidence } = useVaultStore();
+  const { addEvidence, secretPin } = useVaultStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { particles, burst } = useHeartBurst();
   const [justSavedFile, setJustSavedFile] = useState<SavedFile | null>(null);
@@ -36,18 +36,23 @@ export const PickFileScreen: React.FC = () => {
     setIsSaving(true);
     setErrorMessage(null);
     try {
+      const arrayBuffer = await file.arrayBuffer();
+      const encryptedPayload = await encryptBytesForVault(
+        new Uint8Array(arrayBuffer),
+        secretPin || 'jejak-aman-vault-key'
+      );
       const evidence = await vaultApi.saveEvidence({
         title: file.name,
         type: file.type.startsWith('image/') ? 'photo' : 'document',
+        encryptedPayload,
       });
       addEvidence(evidence);
       setJustSavedFile({ name: file.name, timestamp: SAVED_TIMESTAMP });
       burst();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Berkas demo gagal disimpan.');
+      setErrorMessage(error instanceof Error ? error.message : 'Berkas gagal disimpan.');
     } finally {
       setIsSaving(false);
-      // Izinkan memilih berkas yang sama lagi.
       event.target.value = '';
     }
   };
@@ -62,7 +67,7 @@ export const PickFileScreen: React.FC = () => {
 
       <ScreenHeader title="Pilih Berkas" />
 
-      <ComfortBanner tone="emerald">Mode demo hanya mencatat nama berkas; upload isi berkas terenkripsi belum terhubung.</ComfortBanner>
+      <ComfortBanner tone="emerald">Berkas dienkripsi AES-256 langsung di perangkatmu sebelum dikirim ke brankas server.</ComfortBanner>
 
       <section className="relative z-10 my-auto space-y-3">
         <div
@@ -118,7 +123,7 @@ export const PickFileScreen: React.FC = () => {
 
       <section className="relative z-10 mb-1 space-y-2 pt-2">
         <h3 className="px-1 text-left text-[13px] font-semibold text-slate-800">Baru saja disimpan</h3>
-        {isSaving && <p className="text-xs text-slate-500">Menyimpan metadata demo...</p>}
+        {isSaving && <p className="text-xs text-slate-500">Mengenkripsi & mengunggah berkas...</p>}
         {errorMessage && <p role="alert" className="text-xs font-semibold text-rose-700">{errorMessage}</p>}
 
         {justSavedFile ? (
@@ -133,7 +138,7 @@ export const PickFileScreen: React.FC = () => {
               </div>
             </div>
             <span className="flex items-center gap-1 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-              <CheckCircle2 size={12} /> Demo
+              <CheckCircle2 size={12} /> Terkunci
             </span>
           </div>
         ) : (

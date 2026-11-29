@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "8f3f12cc-e8ec-4ad1-ad35-82d99464bbff"
+      }
+    },
+    "android": {
+      "package": "com.maccrea.jejakaman"
+    }
+  }
+}

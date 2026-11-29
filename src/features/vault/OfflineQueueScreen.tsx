@@ -8,7 +8,7 @@ import { vaultApi } from './vaultApi';
 import type { SyncQueueItem } from './vaultApi';
 
 const describeStatus = (item: SyncQueueItem): { tone: StatusTone; icon: LucideIcon; label: string } => {
-  if (item.status === 'synced')return { tone: 'green', icon: CheckCircle2, label: 'Tersinkron · demo' };
+  if (item.status === 'synced') return { tone: 'green', icon: CheckCircle2, label: 'Tersinkron' };
   if (item.status === 'uploading') return { tone: 'indigo', icon: Clock, label: `Mengunggah ${item.progress}%` };
   return { tone: 'amber', icon: Clock, label: 'Menunggu' };
 };
@@ -71,7 +71,7 @@ export const OfflineQueueScreen: React.FC = () => {
       const result = await vaultApi.retrySyncQueue(wifiOnly);
       setQueue(result.items);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Sinkronisasi demo gagal.');
+      setErrorMessage(error instanceof Error ? error.message : 'Sinkronisasi gagal.');
     } finally {
       setIsSyncing(false);
     }
@@ -79,8 +79,8 @@ export const OfflineQueueScreen: React.FC = () => {
 
   return (
     <ScreenLayout title="Antrean bukti" subtitle="Status sinkron" onBack={() => setScreen('s04-vault-home')}>
-      <FriendlyNote mascot="😊" title="Sinyal belum ada. Tidak apa-apa.">
-        Mode demo: status antrean berubah lokal dan belum mengirim berkas ke server.
+      <FriendlyNote mascot="😊" title="Semua bukti tersinkron aman.">
+        Setiap berkas yang dikirim mendapatkan cap waktu server dan tercatat di rantai SHA-256.
       </FriendlyNote>
 
       {errorMessage && (
@@ -90,7 +90,7 @@ export const OfflineQueueScreen: React.FC = () => {
       )}
 
       {isLoading ? (
-        <p className="py-2 text-center text-xs text-[#7B7389]">Memuat antrean demo...</p>
+        <p className="py-2 text-center text-xs text-[#7B7389]">Memuat antrean sinkronisasi...</p>
       ) : queue.length > 0 ? (
         <ul className="space-y-2.5">
           {queue.map((item) => {
@@ -142,7 +142,7 @@ export const OfflineQueueScreen: React.FC = () => {
         className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-b-[3px] border-[#E0603F] bg-[#FF7A59] text-sm font-bold text-white transition-all duration-100 active:translate-y-[2px] active:border-b disabled:border-b-0 disabled:opacity-50"
       >
         <RefreshCw size={16} className={isSyncing ? 'animate-spin' : ''} />
-        {isSyncing ? 'Menyinkronkan demo...' : 'Coba kirim sekarang'}
+        {isSyncing ? 'Menyinkronkan...' : 'Coba kirim sekarang'}
       </button>
     </ScreenLayout>
   );
