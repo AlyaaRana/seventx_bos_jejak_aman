@@ -28,6 +28,7 @@ export interface OtpChallenge {
   challengeId: string;
   maskedEmail: string;
   expiresAtIso: string;
+  previewCode?: string;
 }
 
 export interface AccessGrant {

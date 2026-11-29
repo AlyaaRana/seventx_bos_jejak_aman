@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Clock,
   Delete,
@@ -7,45 +7,47 @@ import {
   ShieldCheck,
   Sparkles,
   X,
-} from 'lucide-react';
-import { MobileContainer } from '../../components/layout/MobileContainer';
-import { QuickExitFAB } from '../../components/shared/QuickExitFAB';
+} from "lucide-react";
+import { MobileContainer } from "../../components/layout/MobileContainer";
+import { QuickExitFAB } from "../../components/shared/QuickExitFAB";
 import {
   fetchVerifiedResponders,
   requestConsentOtp,
   verifyConsentOtp,
   type VerifiedResponderOption,
-} from '../../services/consentService';
-import { useVaultStore } from '../../store/useVaultStore';
+} from "../../services/consentService";
+import { useVaultStore } from "../../store/useVaultStore";
 
-type DurationPreset = '24h' | '7d' | 'custom';
+type DurationPreset = "24h" | "7d" | "custom";
 
-const KEYPAD_DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
+const KEYPAD_DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 const PIN_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 
 const DURATION_OPTIONS: ReadonlyArray<{
   id: DurationPreset;
   label: string;
 }> = [
-  { id: '24h', label: '24 Jam' },
-  { id: '7d', label: '7 Hari' },
-  { id: 'custom', label: 'Atur Jam' },
+  { id: "24h", label: "24 Jam" },
+  { id: "7d", label: "7 Hari" },
+  { id: "custom", label: "Atur Jam" },
 ];
 
 export const ShareConsentScreen: React.FC = () => {
-  const { setScreen, secretPin } = useVaultStore();
+  const { setScreen, secretPin, updateResponderFlowSession } = useVaultStore();
 
-  const [responder, setResponder] = useState<VerifiedResponderOption | null>(null);
-  const [durationPreset, setDurationPreset] = useState<DurationPreset>('7d');
-  const [customHours, setCustomHours] = useState<string>('48');
-  const [pin, setPin] = useState<string>('');
+  const [responder, setResponder] = useState<VerifiedResponderOption | null>(
+    null,
+  );
+  const [durationPreset, setDurationPreset] = useState<DurationPreset>("7d");
+  const [customHours, setCustomHours] = useState<string>("48");
+  const [pin, setPin] = useState<string>("");
   const [otpStep, setOtpStep] = useState<{
     challengeId: string;
     previewCode?: string;
   } | null>(null);
-  const [otpInput, setOtpInput] = useState<string>('');
+  const [otpInput, setOtpInput] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [errorMsg, setErrorMsg] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState<string>("");
 
   useEffect(() => {
     let active = true;
@@ -62,15 +64,15 @@ export const ShareConsentScreen: React.FC = () => {
   }, []);
 
   const durationLabel = useMemo(() => {
-    if (durationPreset === '24h') return '24 Jam';
-    if (durationPreset === '7d') return '7 Hari';
+    if (durationPreset === "24h") return "24 Jam";
+    if (durationPreset === "7d") return "7 Hari";
     const parsed = Number(customHours);
     const safeHours = Number.isFinite(parsed) && parsed > 0 ? parsed : 48;
     return `${safeHours} Jam`;
   }, [durationPreset, customHours]);
 
   const handleAppendDigit = (digit: string) => {
-    setErrorMsg('');
+    setErrorMsg("");
     if (otpStep) {
       setOtpInput((prev) => (prev.length < 6 ? prev + digit : prev));
       return;
@@ -79,7 +81,7 @@ export const ShareConsentScreen: React.FC = () => {
   };
 
   const handleDeleteDigit = () => {
-    setErrorMsg('');
+    setErrorMsg("");
     if (otpStep) {
       setOtpInput((prev) => prev.slice(0, -1));
       return;
@@ -88,18 +90,18 @@ export const ShareConsentScreen: React.FC = () => {
   };
 
   const handleClearPin = () => {
-    setErrorMsg('');
+    setErrorMsg("");
     if (otpStep) {
-      setOtpInput('');
+      setOtpInput("");
       return;
     }
-    setPin('');
+    setPin("");
   };
 
   const handleCustomHoursChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
-    if (raw === '') {
-      setCustomHours('');
+    if (raw === "") {
+      setCustomHours("");
       return;
     }
     const numeric = Number(raw);
@@ -109,17 +111,17 @@ export const ShareConsentScreen: React.FC = () => {
   };
 
   const handleSubmitConsent = async () => {
-    setErrorMsg('');
+    setErrorMsg("");
 
     if (!otpStep) {
       if (pin.length < 4) {
-        setErrorMsg('Masukkan minimal 4 digit PIN persetujuan.');
+        setErrorMsg("Masukkan minimal 4 digit PIN persetujuan.");
         return;
       }
 
       const matchesStoredPin = secretPin ? pin === secretPin : true;
       if (!matchesStoredPin && pin.length !== 6) {
-        setErrorMsg('PIN persetujuan belum sesuai. Silakan coba lagi.');
+        setErrorMsg("PIN persetujuan belum sesuai. Silakan coba lagi.");
         return;
       }
 
@@ -127,17 +129,27 @@ export const ShareConsentScreen: React.FC = () => {
       try {
         const parsedHours = Number(customHours);
         const otpRes = await requestConsentOtp({
-          responderId: responder?.user_id || 'raka@lbh.id',
+          responderId: responder?.user_id || "raka@lbh.id",
           duration: durationPreset,
           customHours: Number.isFinite(parsedHours) ? parsedHours : 48,
+        });
+        updateResponderFlowSession({
+          otpChallenge: {
+            challengeId: otpRes.challengeId,
+            maskedEmail: otpRes.maskedVictimEmail,
+            expiresAtIso: otpRes.expiresAtIso,
+            previewCode: otpRes.demoOtpPreview,
+          },
         });
         setOtpStep({
           challengeId: otpRes.challengeId,
           previewCode: otpRes.demoOtpPreview,
         });
-        setOtpInput(otpRes.demoOtpPreview ?? '');
+        setOtpInput(otpRes.demoOtpPreview ?? "");
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Gagal meminta kode OTP.');
+        setErrorMsg(
+          err instanceof Error ? err.message : "Gagal meminta kode OTP.",
+        );
       } finally {
         setIsSubmitting(false);
       }
@@ -145,7 +157,7 @@ export const ShareConsentScreen: React.FC = () => {
     }
 
     if (otpInput.length !== 6) {
-      setErrorMsg('Masukkan 6 digit kode OTP.');
+      setErrorMsg("Masukkan 6 digit kode OTP.");
       return;
     }
 
@@ -154,26 +166,28 @@ export const ShareConsentScreen: React.FC = () => {
       await verifyConsentOtp({
         challengeId: otpStep.challengeId,
         otpCode: otpInput,
-        responderId: responder?.user_id || 'raka@lbh.id',
+        responderId: responder?.user_id || "raka@lbh.id",
         duration: durationPreset,
       });
-      setScreen('s14-consent-granted');
+      setScreen("s14-consent-granted");
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Verifikasi OTP gagal.');
+      setErrorMsg(err instanceof Error ? err.message : "Verifikasi OTP gagal.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const currentCode = otpStep ? otpInput : pin;
-  const isSubmitDisabled = isSubmitting || (otpStep ? otpInput.length < 6 : pin.length < 4);
-  const responderName = responder?.full_name_extracted || 'Raka (LBH)';
-  const institutionName = responder?.partner_institutions?.name || 'LBH APIK & Mitra Psikolog';
+  const isSubmitDisabled =
+    isSubmitting || (otpStep ? otpInput.length < 6 : pin.length < 4);
+  const responderName = responder?.full_name_extracted || "Raka (LBH)";
+  const institutionName =
+    responder?.partner_institutions?.name || "LBH APIK & Mitra Psikolog";
   const initials = responderName
-    .split(' ')
+    .split(" ")
     .slice(0, 2)
     .map((part) => part[0])
-    .join('')
+    .join("")
     .toUpperCase();
 
   return (
@@ -200,7 +214,7 @@ export const ShareConsentScreen: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setScreen('s11-access-history')}
+            onClick={() => setScreen("s11-access-history")}
             aria-label="Tutup Halaman Izin"
             className="w-9 h-9 rounded-2xl bg-white/90 hover:bg-white border border-purple-100 shadow-xs flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all active:scale-95 shrink-0"
           >
@@ -260,8 +274,8 @@ export const ShareConsentScreen: React.FC = () => {
                   onClick={() => setDurationPreset(option.id)}
                   className={`h-9 rounded-2xl text-xs font-extrabold transition-all active:scale-95 ${
                     active
-                      ? 'bg-gradient-to-r from-[#FF7E62] to-[#FF6347] text-white shadow-[0_4px_12px_rgba(255,107,80,0.28)]'
-                      : 'bg-slate-50/90 hover:bg-purple-50/70 text-slate-700 border border-slate-200/80'
+                      ? "bg-gradient-to-r from-[#FF7E62] to-[#FF6347] text-white shadow-[0_4px_12px_rgba(255,107,80,0.28)]"
+                      : "bg-slate-50/90 hover:bg-purple-50/70 text-slate-700 border border-slate-200/80"
                   }`}
                 >
                   {option.label}
@@ -270,7 +284,7 @@ export const ShareConsentScreen: React.FC = () => {
             })}
           </div>
 
-          {durationPreset === 'custom' && (
+          {durationPreset === "custom" && (
             <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
               <label
                 htmlFor="custom-hours-input"
@@ -289,7 +303,9 @@ export const ShareConsentScreen: React.FC = () => {
                   onChange={handleCustomHoursChange}
                   className="w-20 h-8 px-2.5 rounded-xl bg-slate-50 border border-purple-200 text-right text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-300"
                 />
-                <span className="text-[11px] font-bold text-slate-500">jam</span>
+                <span className="text-[11px] font-bold text-slate-500">
+                  jam
+                </span>
               </div>
             </div>
           )}
@@ -304,7 +320,7 @@ export const ShareConsentScreen: React.FC = () => {
               <span className="w-6 h-6 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
                 {otpStep ? <KeyRound size={13} /> : <Lock size={13} />}
               </span>
-              <span>{otpStep ? 'Kode OTP Verifikasi' : 'PIN Persetujuan'}</span>
+              <span>{otpStep ? "Kode OTP Verifikasi" : "PIN Persetujuan"}</span>
             </span>
             <span className="text-[11px] font-bold text-slate-400 tabular-nums">
               {currentCode.length} / 6 digit
@@ -329,8 +345,8 @@ export const ShareConsentScreen: React.FC = () => {
                   key={slot}
                   className={`h-3 rounded-full transition-all duration-150 ${
                     filled
-                      ? 'w-5 bg-gradient-to-r from-purple-700 to-indigo-600 shadow-2xs'
-                      : 'w-3 bg-slate-200/90'
+                      ? "w-5 bg-gradient-to-r from-purple-700 to-indigo-600 shadow-2xs"
+                      : "w-3 bg-slate-200/90"
                   }`}
                 />
               );
@@ -368,7 +384,7 @@ export const ShareConsentScreen: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => handleAppendDigit('0')}
+              onClick={() => handleAppendDigit("0")}
               className="h-11 rounded-2xl bg-slate-50/90 hover:bg-purple-50/80 active:bg-purple-100/80 border border-slate-200/70 text-sm font-extrabold text-slate-800 shadow-2xs transition-all active:scale-95 tabular-nums"
             >
               0
@@ -389,7 +405,7 @@ export const ShareConsentScreen: React.FC = () => {
       <footer className="relative z-10 grid grid-cols-5 gap-2.5 pt-3.5">
         <button
           type="button"
-          onClick={() => setScreen('s11-access-history')}
+          onClick={() => setScreen("s11-access-history")}
           className="col-span-2 h-12 rounded-2xl bg-white/90 hover:bg-purple-50/80 border border-purple-200/80 text-xs font-extrabold text-purple-900 transition-all active:scale-95"
         >
           Batal
@@ -402,10 +418,10 @@ export const ShareConsentScreen: React.FC = () => {
           className="col-span-3 h-12 rounded-2xl bg-gradient-to-r from-[#FF7E62] to-[#FF5E42] text-white text-xs font-extrabold shadow-[0_8px_20px_rgba(255,107,80,0.3)] disabled:opacity-40 disabled:shadow-none transition-all active:scale-[0.98]"
         >
           {isSubmitting
-            ? 'Memproses...'
+            ? "Memproses..."
             : otpStep
-            ? 'Konfirmasi OTP & Aktifkan'
-            : 'Kirim Izin Aman'}
+              ? "Konfirmasi OTP & Aktifkan"
+              : "Kirim Izin Aman"}
         </button>
       </footer>
     </MobileContainer>

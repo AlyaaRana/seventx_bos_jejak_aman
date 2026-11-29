@@ -1,6 +1,6 @@
 import { requestConsentOtp, verifyConsentOtp } from '../../services/consentService';
 import { apiRequest } from '../../services/supabaseClient';
-import { ACCESS_GRANT, EVIDENCE_ITEMS, RESPONDER } from './responderData';
+import { ACCESS_GRANT, RESPONDER } from './responderData';
 import type {
   AccessGrant,
   EvidenceIntegrityResult,
@@ -43,20 +43,22 @@ interface BackendCaseEvidenceRow {
 }
 
 function mapCaseEvidence(rows: BackendCaseEvidenceRow[]): ResponderDashboardData['evidence'] {
-  const template = EVIDENCE_ITEMS[0];
-  return rows.map((row, idx) => ({
-    ...template,
-    id: row.id,
-    title: `Bukti #${String(idx + 1).padStart(2, '0')} (${row.media_type})`,
-    timestamp: new Date(row.server_ts).toLocaleString('id-ID', {
+  return rows.map((row, idx) => {
+    const kind = row.media_type === 'visum_pdf' ? 'document' : row.media_type;
+    const formattedTime = new Date(row.server_ts).toLocaleString('id-ID', {
       day: '2-digit',
       month: 'short',
       hour: '2-digit',
       minute: '2-digit',
-    }),
-    sha256Hex: row.current_hash,
-    type: row.media_type === 'visum_pdf' ? 'document' : row.media_type,
-  }));
+    });
+    return {
+      id: row.id,
+      kind,
+      title: `Bukti #${String(idx + 1).padStart(2, '0')} (${row.media_type})`,
+      meta: `${formattedTime} · SHA-256`,
+      status: 'Terkunci aman · Siap ditinjau',
+    };
+  });
 }
 
 export const httpResponderApi: ResponderApi = {
@@ -69,7 +71,7 @@ export const httpResponderApi: ResponderApi = {
 
   async readEktpOcr(scanId) {
     const res = await apiRequest<{
-      data: { id: string; full_name_extracted: string };
+      data: { id: string; user_id: string; full_name_extracted: string };
     }>('/responders/identity/ocr', {
       method: 'POST',
       role: 'responder',
@@ -80,19 +82,20 @@ export const httpResponderApi: ResponderApi = {
     });
 
     return {
-      responderId: res.data.id,
+      responderId: res.data.user_id || res.data.id,
       ...RESPONDER,
       name: res.data.full_name_extracted || RESPONDER.name,
       maskedNik: '3174 08•• •••• 0001',
     };
   },
 
-  async requestConsentOtp({ responderId, duration }) {
+async requestConsentOtp({ responderId, duration }) {
     const res = await requestConsentOtp({ responderId, duration });
     return {
       challengeId: res.challengeId,
       maskedEmail: res.maskedVictimEmail,
       expiresAtIso: res.expiresAtIso,
+      previewCode: res.demoOtpPreview,
     };
   },
 

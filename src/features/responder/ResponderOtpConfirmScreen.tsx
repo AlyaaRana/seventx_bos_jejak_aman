@@ -168,15 +168,22 @@ export const ResponderOtpConfirmScreen: React.FC = () => {
         </div>
       </Card>
 
-      <section className="my-auto flex flex-col items-center gap-2 text-center">
-        <h2 className="text-lg font-extrabold">{isRequesting ? 'Menyiapkan OTP demo...' : 'Masukkan OTP demo'}</h2>
+<section className="my-auto flex flex-col items-center gap-2 text-center">
+        <h2 className="text-lg font-extrabold">
+          {isRequesting ? 'Menyiapkan kode OTP...' : 'Masukkan Kode OTP'}
+        </h2>
         <p className="max-w-[270px] text-[13px] leading-relaxed text-[#6B6480]">
-          Backend email belum terhubung. Masukkan 6 digit angka apa saja untuk melanjutkan simulasi.
+          Masukkan 6 digit kode verifikasi yang dikirimkan ke akun penyintas untuk mengaktifkan akses.
         </p>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFE9DD] px-3 py-1 text-[13px] font-bold text-[#1E1B4B]">
           <Mail size={13} />
-          {otpChallenge?.maskedEmail ?? 'OTP simulasi · belum terkirim ke email'}
+          {otpChallenge?.maskedEmail ?? 'Menyiapkan alamat tujuan...'}
         </span>
+        {otpChallenge?.previewCode && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1 text-[12px] font-extrabold text-emerald-800">
+            Kode OTP Aktif: {otpChallenge.previewCode}
+          </span>
+        )}
         {displayError && (
           <p role="alert" className="text-[12px] font-semibold text-rose-700">
             {displayError}

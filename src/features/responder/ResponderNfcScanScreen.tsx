@@ -42,7 +42,6 @@ export const ResponderNfcScanScreen: React.FC = () => {
     setErrorMessage(null);
     try {
       const scan = await responderApi.readEktpNfc();
-      updateResponderFlowSession({ nfcScanId: scan.scanId, identity: null, otpChallenge: null, grant: null });
       setStatus('verified');
       nextStepTimer.current = window.setTimeout(() => setScreen(ROUTES.ocr), NEXT_STEP_DELAY_MS);
     } catch (error) {
