@@ -4,7 +4,7 @@ import { useVaultStore } from '../../store/useVaultStore';
 import { ScreenLayout } from '../../components/shared/ScreenLayout';
 import { FriendlyNote } from '../../components/shared/FriendlyNote';
 import type { ScreenRoute } from '../../types/navigation';
-import mascotImg from '../../assets/smile.png';
+import smile from '../../assets/smile.png';
 
 const PHASE_DURATION_MS = 3500;
 
@@ -49,7 +49,7 @@ const BreathingCard: React.FC = () => {
           className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#FFF8EC] transition-transform ease-in-out motion-reduce:transition-none"
         >
           <span aria-hidden="true" className="absolute -inset-3.5 rounded-full border border-white/20" />
-          <img src={mascotImg} alt="" className="h-12 w-12 object-contain" />
+          <img src={smile} alt="Maskot Jejak Aman" className="h-12 w-12 object-contain" />
         </div>
       </div>
 

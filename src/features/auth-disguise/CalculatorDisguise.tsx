@@ -54,12 +54,12 @@ export const CalculatorDisguise: React.FC = () => {
       {/* Visual Header */}
       <div className="flex justify-between items-center text-xs text-slate-500 mb-auto pt-2">
         <span>Kalkulator</span>
-        <button 
+        {/* <button 
           onClick={() => setRole('responder')}
           className="text-slate-400 hover:text-slate-200 underline"
         >
           Portal Pendamping
-        </button>
+        </button> */}
       </div>
 
       {/* Dynamic Display */}

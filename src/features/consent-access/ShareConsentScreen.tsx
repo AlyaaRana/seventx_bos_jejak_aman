@@ -212,14 +212,14 @@ export const ShareConsentScreen: React.FC = () => {
             </p>
           </div>
 
-          <button
+          {/* <button
             type="button"
             onClick={() => setScreen("s11-access-history")}
             aria-label="Tutup Halaman Izin"
             className="w-9 h-9 rounded-2xl bg-white/90 hover:bg-white border border-purple-100 shadow-xs flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all active:scale-95 shrink-0"
           >
             <X size={16} />
-          </button>
+          </button> */}
         </header>
 
         <section
