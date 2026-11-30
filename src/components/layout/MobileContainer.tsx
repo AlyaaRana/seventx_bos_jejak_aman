@@ -1,4 +1,4 @@
-//Wrapper layout yang memastikan tampilan selalu berbentuk aplikasi seluler yang presisi di berbagai layar.
+
 import React from 'react';
 
 interface MobileContainerProps {

@@ -39,11 +39,11 @@ export const FindResponderScreen: React.FC = () => {
 
   return (
     <MobileContainer className="relative bg-gradient-to-b from-[#FAF8FF] via-[#F4F7FF] to-[#FFF5F8] text-slate-800 flex flex-col justify-between overflow-hidden font-sans min-h-screen select-none">
-      {/* Background Soft Blobs */}
+      
       <div className="absolute -top-14 -right-14 w-72 h-72 bg-[#FFE4E6]/50 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute top-1/3 -left-20 w-80 h-80 bg-[#F3E8FF]/40 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Header Bar */}
+      
       <div className="relative z-10 p-4 flex items-center justify-between border-b border-slate-100/80 bg-white/80 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <button
@@ -65,10 +65,10 @@ export const FindResponderScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Scrollable Content */}
+      
       <div className="relative z-10 p-5 space-y-4 flex-1 overflow-y-auto text-left pb-6">
         
-        {/* Search Input Box */}
+        
         <div className="relative bg-white/90 backdrop-blur-md border border-slate-200/80 focus-within:border-[#FF6B50] rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-xs transition-all">
           <Search size={16} className="text-slate-400 shrink-0" />
           <input
@@ -89,7 +89,7 @@ export const FindResponderScreen: React.FC = () => {
           )}
         </div>
 
-        {/* Category Filter Pills (Scrollbar Disembunyikan) */}
+        
         <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {filters.map((cat) => {
             const isActive = selectedFilter === cat;
@@ -110,7 +110,7 @@ export const FindResponderScreen: React.FC = () => {
           })}
         </div>
 
-        {/* List Pendamping */}
+        
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-[11px] font-black text-slate-400 uppercase tracking-wider">
@@ -154,11 +154,7 @@ export const FindResponderScreen: React.FC = () => {
                       </p>
                     </div>
 
-                    {/* <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
-                      isSelected ? 'text-[#FF6B50]' : 'text-slate-300'
-                    }`}>
-                      <CheckCircle2 size={19} />
-                    </div> */}
+                    
                   </div>
 
                   <div className="pt-2 flex items-center justify-between text-[10px] text-slate-400 font-medium border-t border-slate-100">
@@ -175,7 +171,7 @@ export const FindResponderScreen: React.FC = () => {
           )}
         </div>
 
-        {/* CTA Utama */}
+        
         <div className="pt-2">
           <button
             type="button"
@@ -189,7 +185,7 @@ export const FindResponderScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Navbar */}
+      
       <BottomNavbar />
     </MobileContainer>
   );

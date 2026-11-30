@@ -26,7 +26,7 @@ import type {
 
 export const MOOD_ORDER: readonly Mood[] = ['tenang', 'cemas', 'butuh_teman'];
 
-/** Sebelum korban memilih suasana hati, Home tidak berasumsi apa pun tentang perasaannya. */
+
 export const NEUTRAL_MESSAGE = 'Hai, aku di sini menemanimu. Tidak ada yang perlu buru-buru.';
 export const NEUTRAL_GLOW = ['bg-emerald-200/40', 'bg-violet-200/50', 'bg-amber-100/50'] as const;
 
@@ -54,7 +54,7 @@ export const MOODS: Record<Mood, MoodConfig> = {
   },
 };
 
-/** Balasan maskot setiap kali dipeluk (berputar). */
+
 export const HUG_REPLIES: readonly string[] = [
   'Pelukan hangat untukmu.',
   'Kamu hebat sudah sampai di sini.',
@@ -79,10 +79,7 @@ export const SOUND_OPTIONS: readonly SoundOption[] = [
   { id: 'forest', label: 'Hutan', icon: TreePine },
 ];
 
-/**
- * Napas pelan: tarik 4 detik, hembuskan 6 detik.
- * Sengaja tanpa fase menahan napas, karena menahan napas dapat memicu trauma pada sebagian penyintas.
- */
+
 export const BREATHING_PHASES: readonly BreathingPhase[] = [
   { id: 'inhale', label: 'Tarik napas', hint: 'pelan lewat hidung', seconds: 4, scale: 1.45 },
   { id: 'exhale', label: 'Hembuskan', hint: 'lembut lewat mulut', seconds: 6, scale: 0.85 },
@@ -91,7 +88,7 @@ export const BREATHING_PHASES: readonly BreathingPhase[] = [
 export const BREATHING_REST_SCALE = 0.85;
 export const BREATHING_CYCLE_SECONDS = BREATHING_PHASES.reduce((total, phase) => total + phase.seconds, 0);
 
-/** Gaya bunga di Taman Ketenangan. Dipilih berurutan, tanpa angka atau target. */
+
 export const GARDEN_BLOOMS: readonly IconStyle[] = [
   { icon: Flower2, tone: 'text-rose-400' },
   { icon: Flower, tone: 'text-violet-400' },
@@ -102,7 +99,7 @@ export const GARDEN_BLOOMS: readonly IconStyle[] = [
 ];
 export const MAX_GARDEN_SIZE = 12;
 
-/** Kontak pendamping. Pastikan nomor ini sesuai layanan resmi sebelum rilis. */
+
 export const SUPPORT_CONTACT = { label: 'SAPA 129', href: 'tel:129' } as const;
 
 export const ACTIONS: readonly ActionConfig[] = [

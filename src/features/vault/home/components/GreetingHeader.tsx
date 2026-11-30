@@ -1,7 +1,7 @@
 import React from 'react';
 import { getGreeting } from '../utils';
 
-/** Sapaan sesuai waktu. `pr-28` menyisakan ruang untuk tombol Keluar Cepat yang melayang. */
+
 export const GreetingHeader: React.FC = () => {
   const { text, icon: GreetingIcon, tone } = getGreeting(new Date().getHours());
 

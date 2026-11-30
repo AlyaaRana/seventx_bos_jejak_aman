@@ -1,5 +1,4 @@
-/* Animasi halus untuk Jejak Aman. Sengaja sedikit dan lambat.
-   Semuanya berhenti otomatis jika perangkat meminta "kurangi gerakan". */
+
 
 @keyframes ja-float {
   0%, 100% { transform: translateY(0); }

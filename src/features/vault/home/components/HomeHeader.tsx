@@ -3,7 +3,7 @@ import { Home } from 'lucide-react';
 import { getGreeting } from '../greeting';
 
 interface HomeHeaderProps {
-  /** Nama panggilan. Kalau kosong, sapaan tampil tanpa nama. */
+  
   name?: string;
 }
 

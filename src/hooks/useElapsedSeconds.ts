@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
 
-/** Menghitung detik berjalan selama `running` bernilai true; kembali ke 0 saat berhenti. */
 export function useElapsedSeconds(running: boolean): number {
-  const [elapsed, setElapsed] = useState(0);
+  const [state, setState] = useState({ running, elapsed: 0 });
 
   useEffect(() => {
-    if (!running) {
-      setElapsed(0);
-      return;
-    }
-    const interval = window.setInterval(() => setElapsed((seconds) => seconds + 1), 1000);
+    if (!running) return;
+    const interval = window.setInterval(
+      () => setState((current) => ({
+        running,
+        elapsed: current.running === running ? current.elapsed + 1 : 1,
+      })),
+      1000,
+    );
     return () => window.clearInterval(interval);
   }, [running]);
 
-  return elapsed;
+  return running ? (state.running === running ? state.elapsed : 0) : 0;
 }
 
 export function formatDuration(totalSeconds: number): string {

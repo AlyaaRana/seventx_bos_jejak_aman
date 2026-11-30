@@ -12,7 +12,7 @@ interface SoftOrbsProps {
   tone?: OrbTone;
 }
 
-/** Dua orb cahaya blur di latar layar. Satu-satunya dekorasi di layar turunan. */
+
 export const SoftOrbs: React.FC<SoftOrbsProps> = ({ tone = 'violet' }) => {
   const [top, bottom] = ORB_COLORS[tone];
 

@@ -5,20 +5,17 @@ import { BottomNavbar } from './BottomNavbar';
 
 interface ScreenLayoutProps {
   title: string;
-  /** Teks kecil di atas judul. */
+  
   subtitle?: string;
   onBack: () => void;
-  /** Slot di kanan header, misalnya tombol keluar cepat. */
+  
   headerRight?: React.ReactNode;
-  /** Elemen melayang (toast, dsb.) yang menempel pada container, bukan ikut scroll. */
+  
   overlay?: React.ReactNode;
   children: React.ReactNode;
 }
 
-/**
- * Kerangka layar dalam: header tetap, isi yang scroll, navbar menempel di bawah.
- * Container setinggi layar sehingga hanya <main> yang bergulir.
- */
+
 export const ScreenLayout: React.FC<ScreenLayoutProps> = ({
   title,
   subtitle,

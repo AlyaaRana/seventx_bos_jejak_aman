@@ -35,7 +35,7 @@ interface StoredEvidence {
   type?: string;
 }
 
-/** Mengubah data Vault dari API menjadi bentuk ringkas untuk pratinjau. */
+
 export function toEvidencePreviews(list: readonly StoredEvidence[]): readonly EvidencePreview[] {
   return list.map(({ id, title, timestamp, type }) => ({
     id,

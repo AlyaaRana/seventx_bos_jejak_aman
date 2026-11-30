@@ -1,8 +1,8 @@
-// Konstanta, rute layar, dan data mock bersama untuk seluruh alur Pendamping (responder).
+
 import { useVaultStore } from '../../store/useVaultStore';
 import type { EvidenceItem } from '../../types/responder';
 
-/** Tipe id layar, diambil langsung dari store agar rute selalu tervalidasi. */
+
 export type ScreenId = Parameters<ReturnType<typeof useVaultStore.getState>['setScreen']>[0];
 
 export const TOTAL_STEPS = 3;
@@ -15,6 +15,7 @@ export const ROUTES = {
   otp: 's13-responder-otp',
   dashboard: 's15-responder-dashboard',
   evidenceReview: 's16-evidence-review',
+  caseSummary: 's17-responder-case-summary',
 } as const satisfies Record<string, ScreenId>;
 
 export const RESPONDER = {

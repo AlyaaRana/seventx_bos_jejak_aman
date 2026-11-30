@@ -1,4 +1,4 @@
-/* Gerak halus khusus layar Home. Semuanya dimatikan kalau pengguna memilih "reduce motion". */
+
 
 @keyframes home-twinkle {
   0%, 100% { opacity: 0.2; transform: scale(0.7); }

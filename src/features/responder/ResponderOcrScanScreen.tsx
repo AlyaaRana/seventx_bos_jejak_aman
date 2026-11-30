@@ -1,4 +1,4 @@
-// Layar langkah 2/3: Simulasi pengenalan data e-KTP melalui OCR.
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Building2, CheckCircle2, EyeOff, Hash, Maximize2, Sparkles, User, UserSquare2 } from 'lucide-react';
 import { useVaultStore } from '../../store/useVaultStore';
@@ -15,7 +15,7 @@ type ScanStatus = 'scanning' | 'verified' | 'error';
 const NEXT_STEP_DELAY_MS = 1100;
 const MISSING_NFC_MESSAGE = 'Sesi NFC tidak ditemukan. Kembali dan pindai e-KTP terlebih dahulu.';
 
-/** Garis placeholder yang meniru baris teks pada kartu. */
+
 const CARD_SKELETON_LINES = ['h-2.5 w-32 bg-[#E5DDCC]', 'h-2 w-24 bg-[#EDE6D6]', 'h-2 w-20 bg-[#EDE6D6]'] as const;
 
 export const ResponderOcrScanScreen: React.FC = () => {
@@ -51,7 +51,7 @@ export const ResponderOcrScanScreen: React.FC = () => {
     };
   }, [nfcScanId, setScreen, updateResponderFlowSession]);
 
-  // Tanpa sesi NFC, layar ini tidak punya apa-apa untuk dibaca.
+  
   const displayStatus: ScanStatus = nfcScanId ? status : 'error';
   const displayError = errorMessage ?? (nfcScanId ? null : MISSING_NFC_MESSAGE);
 

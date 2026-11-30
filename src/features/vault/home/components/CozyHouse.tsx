@@ -1,6 +1,6 @@
 import React from 'react';
 
-/** Rumah kecil dengan jendela yang menyala hangat. Sekadar pemanis, tidak interaktif. */
+
 export const CozyHouse: React.FC<{ className?: string }> = ({ className }) => (
   <svg viewBox="0 0 64 56" className={className} aria-hidden="true">
     <path

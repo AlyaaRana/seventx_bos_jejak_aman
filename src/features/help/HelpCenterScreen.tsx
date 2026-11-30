@@ -14,14 +14,11 @@ const PHASES = [
   { label: 'Hembuskan', scale: 1 },
 ] as const;
 
-/** Siklus napas: lingkaran membesar saat tarik, bertahan saat tahan, mengecil saat hembuskan. */
+
 const useBreathingGuide = () => {
   const [phaseIndex, setPhaseIndex] = useState(0);
-  // Mulai dari skala 1 supaya tarikan pertama ikut beranimasi, bukan langsung membesar.
-  const [hasStarted, setHasStarted] = useState(false);
 
   useEffect(() => {
-    setHasStarted(true);
     const timer = window.setInterval(
       () => setPhaseIndex((index) => (index + 1) % PHASES.length),
       PHASE_DURATION_MS,
@@ -30,7 +27,7 @@ const useBreathingGuide = () => {
   }, []);
 
   const { label, scale } = PHASES[phaseIndex];
-  return { label, scale: hasStarted ? scale : 1 };
+  return { label, scale };
 };
 
 const BreathingCard: React.FC = () => {
@@ -76,7 +73,7 @@ interface ServiceItem {
   title: string;
   description: string;
   badge?: string;
-  /** Salah satu dari `href` (telepon) atau `route` (layar dalam aplikasi). */
+  
   href?: string;
   route?: ScreenRoute;
 }

@@ -1,4 +1,4 @@
-/* Animasi alur pendamping. Halus dan pendek; berhenti jika perangkat meminta "kurangi gerakan". */
+
 
 @keyframes rp-ring {
   0% { transform: scale(0.6); opacity: 0.55; }

@@ -19,5 +19,6 @@ export type ScreenRoute =
   | 's14-consent-granted'
   | 's15-responder-dashboard'
   | 's16-evidence-review'
+  | 's17-responder-case-summary'
   | 's18-help-center'
   | 's19-settings';

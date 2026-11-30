@@ -1,9 +1,6 @@
 import type { SoundId } from '../types';
 
-/**
- * Mesin suara suasana berbasis Web Audio API.
- * Semua suara disintesis langsung di perangkat (tanpa file audio, tanpa unduhan).
- */
+
 
 type PlayableSound = Exclude<SoundId, 'off'>;
 type Cleanup = () => void;
@@ -18,7 +15,7 @@ export interface AmbientEngine {
 const NOISE_SECONDS = 4;
 const FADE_IN_SECONDS = 1.2;
 const FADE_OUT_SECONDS = 0.6;
-/** Volume dibatasi supaya suara tidak mengejutkan atau terdengar sampai luar ruangan. */
+
 const MASTER_VOLUME = 0.6;
 
 function createNoiseBuffer(ctx: AudioContext, kind: 'white' | 'brown'): AudioBuffer {
@@ -78,7 +75,7 @@ const buildWaves: SoundBuilder = (ctx, out) => {
   const lowpass = createFilter(ctx, 'lowpass', 650);
   const swell = createGain(ctx, 0.45);
 
-  // LFO lambat membuat volume naik-turun seperti ombak datang dan pergi.
+  
   const lfo = ctx.createOscillator();
   lfo.frequency.value = 0.11;
   const depth = createGain(ctx, 0.35);

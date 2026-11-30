@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface FloatingHeart {
   id: number;
-  /** Geser horizontal (px) saat hati melayang naik. */
+  
   dx: number;
 }
 
@@ -10,7 +10,7 @@ const HEARTS_PER_BURST = 5;
 const LIFETIME_MS = 900;
 const SPREAD_PX = 120;
 
-/** Hati kecil yang melayang saat tombol peluk ditekan. */
+
 export const useHugBurst = () => {
   const [hearts, setHearts] = useState<FloatingHeart[]>([]);
   const nextId = useRef(0);

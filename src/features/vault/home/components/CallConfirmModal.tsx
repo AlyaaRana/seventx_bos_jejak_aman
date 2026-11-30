@@ -7,7 +7,7 @@ interface CallConfirmModalProps {
   onClose: () => void;
 }
 
-/** Konfirmasi sebelum menelepon, karena panggilan tercatat di riwayat telepon HP. */
+
 export const CallConfirmModal: React.FC<CallConfirmModalProps> = ({ onClose }) => (
   <ModalShell label="Konfirmasi telepon" onClose={onClose}>
     <div className="space-y-4">

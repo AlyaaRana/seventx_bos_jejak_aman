@@ -4,11 +4,11 @@ import { useVaultStore } from '../../../store/useVaultStore';
 
 interface ScreenHeaderProps {
   title: string;
-  /** Teks kecil di atas judul. */
+  
   subtitle?: string;
 }
 
-/** Header seragam untuk layar turunan Brankas: Kembali, judul, dan Keluar Cepat. */
+
 export const ScreenHeader: React.FC<ScreenHeaderProps> = ({ title, subtitle = 'Brankas Pribadi' }) => {
   const { setScreen } = useVaultStore();
 

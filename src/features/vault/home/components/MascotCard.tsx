@@ -8,7 +8,7 @@ import { MoodSelector } from './MoodSelector';
 
 interface MascotCardProps {
   mood: Mood | null;
-  /** Kalimat yang diucapkan maskot saat ini. */
+  
   message: string;
   particles: readonly HeartParticle[];
   onMoodChange: (mood: Mood) => void;
@@ -16,7 +16,7 @@ interface MascotCardProps {
   onOpenQuote: () => void;
 }
 
-/** Kartu utama: maskot pendamping yang bisa diketuk, gelembung ucapan, dan pemilih suasana hati. */
+
 export const MascotCard: React.FC<MascotCardProps> = ({
   mood,
   message,

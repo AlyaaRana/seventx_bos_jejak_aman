@@ -11,11 +11,11 @@ interface OrbitChipProps {
   label: string;
   icon: LucideIcon;
   tone: keyof typeof TONES;
-  /** Kemiringan dalam derajat, biar terasa seperti stiker yang ditempel. */
+  
   tilt: number;
-  /** Jeda animasi (detik) supaya chip tidak bergoyang serempak. */
+  
   delay: number;
-  /** Posisi absolut di dalam area orbit. */
+  
   position: string;
   onClick: () => void;
 }

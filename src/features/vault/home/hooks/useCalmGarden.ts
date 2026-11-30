@@ -7,7 +7,7 @@ interface GardenState {
   blooms: readonly GardenBloom[];
 }
 
-/** Taman kecil yang tumbuh setiap kali korban merawat dirinya (peluk, napas, siram). */
+
 export function useCalmGarden() {
   const [garden, setGarden] = useState<GardenState>({ planted: 0, blooms: [] });
 

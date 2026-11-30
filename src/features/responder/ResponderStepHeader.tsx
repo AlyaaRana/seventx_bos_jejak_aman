@@ -7,13 +7,13 @@ import { cx } from './responderUtils';
 const TOTAL_STEPS = 3;
 
 interface ResponderStepHeaderProps {
-  /** Langkah saat ini, mulai dari 1. */
+  
   step: number;
   title: string;
   backTarget: ScreenRoute;
 }
 
-/** Header untuk tiga langkah verifikasi pendamping, lengkap dengan penanda progres. */
+
 export const ResponderStepHeader: React.FC<ResponderStepHeaderProps> = ({ step, title, backTarget }) => {
   const { setScreen } = useVaultStore();
 

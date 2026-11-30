@@ -7,7 +7,7 @@ interface PhaseState {
   secondsLeft: number;
 }
 
-/** Menentukan fase napas dan sisa detiknya dari posisi detik di dalam satu siklus. */
+
 function resolvePhase(secondInCycle: number): PhaseState {
   let remaining = secondInCycle;
   for (const phase of BREATHING_PHASES) {
@@ -20,10 +20,7 @@ function resolvePhase(secondInCycle: number): PhaseState {
   return { phase: first, secondsLeft: first.seconds };
 }
 
-/**
- * Siklus napas pelan (tarik 4, hembuskan 6). Mulai berjalan saat komponen pemakai dipasang
- * dan berhenti otomatis saat dilepas.
- */
+
 export function useBreathingCycle(onCycleComplete?: () => void) {
   const [elapsed, setElapsed] = useState(0);
   const onCompleteRef = useRef(onCycleComplete);

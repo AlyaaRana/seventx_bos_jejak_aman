@@ -21,7 +21,7 @@ const GREETINGS = [
   'Kamu sudah berani sampai sini.',
 ];
 
-/** Siklus napas 6 detik: 3 detik tarik, 3 detik hembus (sinkron dengan animasi CSS di bawah). */
+
 const BREATH_MS = 3000;
 
 const SAFETY_POINTS = [
@@ -29,8 +29,6 @@ const SAFETY_POINTS = [
   { icon: Calculator, text: 'Setelah dikunci, aplikasi tampil seperti kalkulator' },
   { icon: LogOut, text: 'Tombol Keluar Cepat selalu ada di pojok kanan atas' },
 ];
-
-const QUICK_EXIT_URL = 'https://www.google.com';
 
 export const WelcomeScreen: React.FC = () => {
   const { setRole, setScreen } = useVaultStore();
@@ -44,11 +42,6 @@ export const WelcomeScreen: React.FC = () => {
     const t = setInterval(() => setInhale((v) => !v), BREATH_MS);
     return () => clearInterval(t);
   }, []);
-
-  const handleQuickExit = () => {
-    // replace() supaya halaman ini tidak tersisa di riwayat tombol "back"
-    window.location.replace(QUICK_EXIT_URL);
-  };
 
   const handleEnterRole = (targetRole: 'survivor' | 'responder') => {
     void ensureRoleSession(targetRole === 'survivor' ? 'victim' : 'responder');
@@ -76,12 +69,12 @@ export const WelcomeScreen: React.FC = () => {
         }
       `}</style>
 
-      {/* Dekorasi latar */}
+      
       <div className="absolute -top-16 -right-16 w-80 h-80 bg-[#D1FADF]/45 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 -left-24 w-[22rem] h-[22rem] bg-[#F3E8FF]/45 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-16 -right-16 w-80 h-80 bg-[#FEF3C7]/40 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Header: logo + Keluar Cepat */}
+      
       <header className="relative z-10 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-[#7E22CE] flex items-center justify-center shadow-sm">
@@ -98,9 +91,9 @@ export const WelcomeScreen: React.FC = () => {
         
       </header>
 
-      {/* Konten utama */}
+      
       <main className="relative z-10 my-auto flex flex-col items-center gap-5 w-full py-4">
-        {/* Kartu sapaan + lingkaran napas */}
+        
         <section className="w-full bg-white/85 backdrop-blur-md rounded-[32px] px-6 pt-7 pb-5 text-center shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-white">
           <div className="relative mx-auto w-28 h-28 flex items-center justify-center">
             <span
@@ -139,7 +132,7 @@ export const WelcomeScreen: React.FC = () => {
           <p className="text-[10px] text-slate-300">Ketuk maskot untuk sapaan lain</p>
         </section>
 
-        {/* Pilihan peran */}
+        
         <div className="w-full space-y-3">
           <button
             type="button"
@@ -191,7 +184,7 @@ export const WelcomeScreen: React.FC = () => {
         </div>
       </main>
 
-      {/* Footer: cara kerja keamanan */}
+      
       <footer className="relative z-10 flex flex-col items-center">
         <button
           type="button"

@@ -7,7 +7,7 @@ export const QuickExitFAB: React.FC = () => {
   const { role } = useVaultStore();
   const { executeQuickExit } = useQuickExit();
 
-  // Fitur Darurat / Quick Exit hanya aktif untuk peran penyintas (survivor)
+  
   if (role !== 'survivor') {
     return null;
   }

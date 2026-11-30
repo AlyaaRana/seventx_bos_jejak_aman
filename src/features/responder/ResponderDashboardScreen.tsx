@@ -1,4 +1,4 @@
-// Layar S15 Dashboard Pendamping terverifikasi e-KTP dengan timer akses, catatan kenyamanan, dan daftar bukti.
+
 import React, { useEffect, useState } from 'react';
 import {
   Camera,
@@ -9,6 +9,7 @@ import {
   MessageSquareHeart,
   Mic,
   NotebookPen,
+  Sparkles,
   ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -19,9 +20,9 @@ import { cx } from './responderUtils';
 import { responderApi } from './responderApi';
 import type { EvidenceItem, EvidenceKind, ResponderDashboardData } from '../../types/responder';
 
-/* -------------------------------------------------------------------------- */
-/* Konfigurasi                                                                */
-/* -------------------------------------------------------------------------- */
+
+
+
 
 const EVIDENCE_KIND_STYLE: Record<EvidenceKind, { icon: LucideIcon; tile: string }> = {
   photo: { icon: Camera, tile: 'bg-orange-100 text-orange-600' },
@@ -30,9 +31,9 @@ const EVIDENCE_KIND_STYLE: Record<EvidenceKind, { icon: LucideIcon; tile: string
   note: { icon: NotebookPen, tile: 'bg-amber-100 text-amber-600' },
 };
 
-/* -------------------------------------------------------------------------- */
-/* Bagian-bagian layar                                                        */
-/* -------------------------------------------------------------------------- */
+
+
+
 
 const StatusBanner: React.FC = () => (
   <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-100 bg-emerald-50/80 px-3 py-2.5">
@@ -144,9 +145,9 @@ const EvidenceRow: React.FC<EvidenceRowProps> = ({ item, onOpen }) => {
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/* Layar                                                                      */
-/* -------------------------------------------------------------------------- */
+
+
+
 
 export const ResponderDashboardScreen: React.FC = () => {
   const { setScreen, responderFlowSession } = useVaultStore();
@@ -203,6 +204,23 @@ export const ResponderDashboardScreen: React.FC = () => {
       <StatusBanner />
       <AccessTimerCard durationLabel={dashboard.grant.durationLabel} remainingLabel={dashboard.grant.remainingLabel} />
       <ComfortNoteCard />
+
+      <button
+        type="button"
+        onClick={() => setScreen(ROUTES.caseSummary)}
+        className="flex w-full items-center justify-between rounded-2xl border border-purple-100 bg-white p-3 text-left shadow-2xs transition-all active:scale-[0.99]"
+      >
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+            <Sparkles size={18} />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[11px] font-extrabold text-slate-900">Ringkasan kasus</span>
+            <span className="block text-[9px] text-slate-500">Buka ringkasan dan catatan penyintas</span>
+          </span>
+        </span>
+        <Pill tone="neutral">Demo</Pill>
+      </button>
 
       <section className="space-y-2">
         <div className="flex items-center justify-between">

@@ -7,7 +7,7 @@ interface CalmSpaceProps {
   children: React.ReactNode;
 }
 
-/** Bagian opsional (suara & taman) yang dilipat secara bawaan, supaya Home tidak terasa penuh. */
+
 export const CalmSpace: React.FC<CalmSpaceProps> = ({ bloomCount, isSoundOn, children }) => {
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();

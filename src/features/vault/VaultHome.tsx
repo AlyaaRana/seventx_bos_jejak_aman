@@ -33,7 +33,7 @@ export const VaultHome: React.FC = () => {
   const { evidenceList, setScreen, setEvidenceList } = useVaultStore();
   const [evidenceError, setEvidenceError] = useState<string | null>(null);
 
-  // Belum ada suasana hati terpilih: Home tidak berasumsi apa pun tentang perasaan korban.
+  
   const [mood, setMood] = useState<Mood | null>(null);
   const [reply, setReply] = useState<string | null>(null);
   const [hugCount, setHugCount] = useState(0);
@@ -70,7 +70,7 @@ export const VaultHome: React.FC = () => {
     setHugCount((count) => count + 1);
   };
 
-  /** Mengetuk suasana hati yang sama sekali lagi mengembalikan Home ke keadaan netral. */
+  
   const handleMoodChange = (next: Mood) => {
     setMood((current) => (current === next ? null : next));
     setReply(null);

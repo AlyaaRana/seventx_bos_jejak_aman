@@ -1,4 +1,4 @@
-// Komponen tombol ergonomis berstandar WCAG 2.1 AA dengan ukuran sentuh minimal 48px.
+
 import React from 'react';
 
 interface AccessibleButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

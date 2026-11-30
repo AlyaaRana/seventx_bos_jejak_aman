@@ -58,7 +58,7 @@ export const HeroCard: React.FC<HeroCardProps> = ({
       {message}
     </p>
 
-    {/* Area orbit: tombol peluk di tengah, alat bantu mengitari */}
+    
     <div className="relative mt-3 h-[200px]">
       <svg
         viewBox="0 0 300 190"

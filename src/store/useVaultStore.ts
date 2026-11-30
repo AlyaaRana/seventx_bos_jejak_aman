@@ -1,4 +1,4 @@
-// Store Zustand terpusat untuk menyimpan peran aktif, PIN rahasia, status unlock brankas, rute layar aktif, dan daftar bukti.
+
 import { create } from 'zustand';
 import type { EvidenceRecord } from '../types/evidence';
 import type { ScreenRoute } from '../types/navigation';
@@ -34,7 +34,7 @@ const createEmptyResponderFlowSession = (): ResponderFlowSession => ({
 
 export const useVaultStore = create<VaultState>((set, get) => ({
   role: 'survivor',
-  hasSetupPin: false, // Default false agar pengguna pertama kali masuk ke S01 & S02
+  hasSetupPin: false, 
   secretPin: '1407',
   isVaultUnlocked: false,
   screen: 's01-welcome',
@@ -45,7 +45,13 @@ export const useVaultStore = create<VaultState>((set, get) => ({
       role,
       isVaultUnlocked: role === 'survivor' ? state.isVaultUnlocked : false,
       screen: role === 'responder' ? 's09-responder-welcome' : 's01-welcome',
-      responderFlowSession: createEmptyResponderFlowSession(),
+      responderFlowSession:
+        role === 'responder'
+          ? {
+              ...createEmptyResponderFlowSession(),
+              otpChallenge: state.responderFlowSession.otpChallenge,
+            }
+          : createEmptyResponderFlowSession(),
     })),
   setScreen: (screen) => set({ screen }),
   setEvidenceList: (items) => set({ evidenceList: items }),

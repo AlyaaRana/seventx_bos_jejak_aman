@@ -15,7 +15,7 @@ const NOTE_MOODS = [
   { label: 'Mulai tenang', icon: Leaf },
 ] as const;
 
-/** Garis buku tulis tipis di belakang teks. */
+
 const NOTEBOOK_LINES: React.CSSProperties = {
   backgroundImage: 'repeating-linear-gradient(transparent, transparent 23px, #EDE9FE 24px)',
   backgroundAttachment: 'local',

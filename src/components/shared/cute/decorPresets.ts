@@ -1,7 +1,7 @@
 import { Flower2, Leaf, Moon, Sparkles } from 'lucide-react';
 import type { DecorItem } from './FloatingDecor';
 
-/** Aksen tipis per layar (dua saja, sengaja sedikit supaya tetap terasa tenang). */
+
 export const DECOR_PRESETS = {
   home: [
     { icon: Sparkles, position: 'top-28 right-7', tone: 'text-violet-300', motion: 'float', size: 14 },

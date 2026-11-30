@@ -7,7 +7,7 @@ interface ActionGridProps {
   onNavigate: (screen: ScreenRoute) => void;
 }
 
-/** Empat aksi utama menyimpan bukti: kartu kaca putih dengan satu aksen warna lembut per kartu. */
+
 export const ActionGrid: React.FC<ActionGridProps> = ({ onNavigate }) => (
   <div className="grid grid-cols-2 gap-3">
     {ACTIONS.map(({ id, label, hint, icon: Icon, screen, bubble }) => (

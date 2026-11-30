@@ -4,7 +4,7 @@ import type { Mood } from '../types';
 
 const MOOD_KEYS = Object.keys(MOODS) as Mood[];
 
-/** Label sementara diambil dari key MOODS. Ganti di sini kalau MOODS punya label sendiri. */
+
 const toLabel = (key: string): string => key.charAt(0).toUpperCase() + key.slice(1);
 
 interface MoodPickerProps {

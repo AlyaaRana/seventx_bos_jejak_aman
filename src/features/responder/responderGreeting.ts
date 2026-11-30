@@ -1,10 +1,10 @@
-// Helper sapaan untuk alur Pendamping: salam sesuai waktu dan nama panggilan dari nama lengkap.
+
 import { Moon, Sun, Sunrise, Sunset, type LucideIcon } from 'lucide-react';
 
 export interface DayGreeting {
   text: string;
   icon: LucideIcon;
-  /** Kelas Tailwind warna ikon. */
+  
   tone: string;
 }
 
@@ -15,10 +15,7 @@ export function getDayGreeting(hour: number): DayGreeting {
   return { text: 'Selamat malam', icon: Moon, tone: 'text-violet-400' };
 }
 
-/**
- * Mengambil nama depan dari nama lengkap, melewati gelar di depan (mis. "Dr.") dan gelar di belakang koma.
- * "Sari Kusuma, S.H." -> "Sari"
- */
+
 export function getFirstName(fullName: string): string {
   const tokens = fullName.split(',')[0].trim().split(/\s+/);
   return tokens.find((token) => !token.endsWith('.')) ?? tokens[0] ?? fullName;

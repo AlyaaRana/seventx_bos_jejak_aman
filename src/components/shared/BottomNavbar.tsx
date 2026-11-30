@@ -21,7 +21,7 @@ const LEFT_ITEMS: readonly NavItem[] = [
   { id: 's08-evidence-history', label: 'Bukti', icon: FolderOpen },
 ];
 
-/** Tombol tengah yang menonjol: bantuan harus selalu paling mudah dijangkau. */
+
 const CENTER_ITEM: NavItem = { id: 's18-help-center', label: 'Bantuan', icon: HeartHandshake };
 
 const RIGHT_ITEMS: readonly NavItem[] = [
@@ -29,7 +29,7 @@ const RIGHT_ITEMS: readonly NavItem[] = [
   { id: 's11-access-history', label: 'Akses', icon: Users },
 ];
 
-/** Tab yang menampilkan jumlah bukti tersimpan. */
+
 const EVIDENCE_TAB: ScreenRoute = 's08-evidence-history';
 const MAX_BADGE = 99;
 

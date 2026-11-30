@@ -13,7 +13,7 @@ interface MoodSupportProps {
 interface SupportCardProps {
   icon: LucideIcon;
   title: string;
-  /** Kelas Tailwind untuk kartu dan gelembung ikon. */
+  
   card: string;
   bubble: string;
   children: React.ReactNode;
@@ -31,7 +31,7 @@ const SupportCard: React.FC<SupportCardProps> = ({ icon: Icon, title, card, bubb
   </div>
 );
 
-/** Kartu dukungan yang muncul sesuai suasana hati. Saat tenang atau belum memilih, tidak muncul apa-apa. */
+
 export const MoodSupport: React.FC<MoodSupportProps> = ({ mood, onOpenBreathing, onOpenQuote, onCall }) => {
   if (mood === 'cemas') {
     return (

@@ -123,7 +123,7 @@ async requestConsentOtp({ responderId, duration }) {
         case_id: string;
         expires_at: string;
       }>;
-    }>('/responders/dashboard', {
+    }>(`/responders/dashboard?${new URLSearchParams({ grantId }).toString()}`, {
       method: 'GET',
       role: 'responder',
     });

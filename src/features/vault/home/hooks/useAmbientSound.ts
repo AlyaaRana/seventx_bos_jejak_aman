@@ -2,12 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createAmbientEngine, type AmbientEngine } from '../audio/ambientEngine';
 import type { PlayableSoundId, SoundId } from '../types';
 
-/**
- * Mengelola suara suasana dengan pengaman:
- * - Pertama kali memutar, korban diminta konfirmasi dulu (suara keluar dari speaker).
- * - Suara berhenti otomatis saat layar dikunci / aplikasi disembunyikan.
- * - Suara berhenti saat layar ditinggalkan (mis. Keluar Cepat).
- */
+
 export function useAmbientSound() {
   const [sound, setSound] = useState<SoundId>('off');
   const [pending, setPending] = useState<PlayableSoundId | null>(null);

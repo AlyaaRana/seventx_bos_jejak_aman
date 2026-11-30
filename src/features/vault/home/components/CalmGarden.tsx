@@ -8,7 +8,7 @@ interface CalmGardenProps {
   onWater: () => void;
 }
 
-/** Taman kecil: bunga tumbuh tiap kali korban memeluk maskot, bernapas, atau menyiram. Tanpa target, tanpa tekanan. */
+
 export const CalmGarden: React.FC<CalmGardenProps> = ({ blooms, onWater }) => (
   <section className="space-y-3 rounded-[24px] border border-white/90 bg-gradient-to-br from-emerald-50/80 via-white/80 to-amber-50/60 p-4 shadow-[0_6px_24px_rgba(16,185,129,0.05)] backdrop-blur-md">
     <div className="flex items-center justify-between">

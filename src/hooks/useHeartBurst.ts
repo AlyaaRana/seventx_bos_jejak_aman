@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface HeartParticle {
   id: number;
-  /** Pergeseran horizontal (px) saat melayang naik. */
+  
   dx: number;
-  /** Jeda animasi (ms) supaya hati tidak muncul serentak. */
+  
   delay: number;
-  /** Indeks warna hati (diputar oleh `HeartBurst`). */
+  
   tone: number;
 }
 
@@ -14,7 +14,7 @@ const TONE_COUNT = 3;
 const DEFAULT_COUNT = 5;
 const PARTICLE_LIFETIME_MS = 1900;
 
-/** Menghasilkan beberapa hati lembut yang melayang naik saat `burst()` dipanggil. */
+
 export function useHeartBurst() {
   const [particles, setParticles] = useState<HeartParticle[]>([]);
   const nextId = useRef(0);

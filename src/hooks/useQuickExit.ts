@@ -11,24 +11,10 @@ export const useQuickExit = () => {
   }, [lockVault, setScreen]);
 
   useEffect(() => {
-    // =========================================================================
-    // DIKOMENTAR SEMENTARA BIAR GAK AUTO-BACK PAS EDIT UI / PINDAH WINDOW VSCODE
-    // =========================================================================
-    /*
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        executeQuickExit();
-      }
-    };
-
-    window.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('blur', executeQuickExit);
-
-    return () => {
-      window.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('blur', executeQuickExit);
-    };
-    */
+    
+    
+    
+    
   }, [executeQuickExit]);
 
   return { executeQuickExit };

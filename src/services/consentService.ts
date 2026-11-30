@@ -136,6 +136,8 @@ export async function verifyConsentOtp(params: {
     body: JSON.stringify({
       grantId: params.challengeId,
       otpCode: params.otpCode,
+      responderId: params.responderId,
+      duration: params.duration,
     }),
   });
 

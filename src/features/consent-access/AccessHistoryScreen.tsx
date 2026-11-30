@@ -85,6 +85,7 @@ export const AccessHistoryScreen: React.FC = () => {
   const [grants, setGrants] = useState<ConsentGrantRecord[]>([]);
   const [activities, setActivities] = useState<ActivityEntry[]>([]);
   const [showRevokeToast, setShowRevokeToast] = useState(false);
+  const [now, setNow] = useState<number | null>(null);
 
   const loadHistory = useCallback(async () => {
     try {
@@ -98,8 +99,26 @@ export const AccessHistoryScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    void loadHistory();
-  }, [loadHistory]);
+    let active = true;
+    void fetchConsentHistory()
+      .then((res) => {
+        if (!active) return;
+        setGrants(res.grants);
+        setActivities(res.activities.map(mapAuditToActivity));
+      })
+      .catch(() => {
+        if (!active) return;
+        setGrants([]);
+        setActivities([]);
+      });
+    const initialTimer = window.setTimeout(() => setNow(Date.now()), 0);
+    const intervalTimer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => {
+      active = false;
+      window.clearTimeout(initialTimer);
+      window.clearInterval(intervalTimer);
+    };
+  }, []);
 
   useEffect(() => {
     if (!showRevokeToast) return;
@@ -118,7 +137,7 @@ export const AccessHistoryScreen: React.FC = () => {
 
   const totalHours = activeGrant?.duration_hours ?? 168;
   const remainingMs = activeGrant?.expires_at
-    ? Math.max(0, new Date(activeGrant.expires_at).getTime() - Date.now())
+    ? Math.max(0, new Date(activeGrant.expires_at).getTime() - (now ?? 0))
     : 0;
   const remainingHours = Math.ceil(remainingMs / (1000 * 3600));
   const progressPercent =

@@ -15,7 +15,7 @@ export const SettingsScreen: React.FC = () => {
 
   return (
     <MobileContainer className="bg-[#FAF8FF] text-slate-800 flex flex-col justify-between">
-      {/* Header */}
+      
       <div className="p-4 flex items-center justify-between bg-white border-b border-slate-100">
         <button onClick={() => setScreen('s04-vault-home')} className="flex items-center gap-1 text-xs font-bold text-slate-600">
           <ArrowLeft size={16} /> Kembali
@@ -25,14 +25,14 @@ export const SettingsScreen: React.FC = () => {
         </button>
       </div>
 
-      {/* Main Scrollable Content */}
+      
       <div className="p-5 space-y-4 flex-1 overflow-y-auto text-left">
         <div>
           <p className="text-[10px] text-slate-400 font-bold">Keamanan dan kenyamanan</p>
           <h1 className="text-lg font-extrabold text-slate-900">Pengaturan</h1>
         </div>
 
-        {/* Section 1: Keamanan */}
+        
         <div className="space-y-2">
           <h2 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Keamanan</h2>
           <div className="bg-white rounded-2xl border border-slate-100 divide-y divide-slate-100 shadow-xs">
@@ -66,7 +66,7 @@ export const SettingsScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* Section 2: Aksesibilitas */}
+        
         <div className="space-y-2">
           <h2 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Kenyamanan dan aksesibilitas</h2>
           <div className="bg-white rounded-2xl border border-slate-100 p-3.5 space-y-3 shadow-xs">

@@ -5,7 +5,7 @@ import { ModalShell } from './ModalShell';
 
 interface BreathingModalProps {
   onClose: () => void;
-  /** Dipanggil setiap satu putaran napas selesai. */
+  
   onCycleComplete: () => void;
 }
 
@@ -18,7 +18,7 @@ function getCycleMessage(cycles: number): string | null {
 export const BreathingModal: React.FC<BreathingModalProps> = ({ onClose, onCycleComplete }) => {
   const { phase, secondsLeft, cycles } = useBreathingCycle(onCycleComplete);
 
-  // Mulai dari ukuran istirahat lalu membesar, supaya tarikan napas pertama ikut beranimasi.
+  
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setReady(true));

@@ -1,4 +1,4 @@
-// Layar langkah 1/3: Simulasi membaca chip NFC e-KTP.
+
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, LoaderCircle, Nfc } from 'lucide-react';
 import { useVaultStore } from '../../store/useVaultStore';
@@ -42,6 +42,11 @@ export const ResponderNfcScanScreen: React.FC = () => {
     setErrorMessage(null);
     try {
       const scan = await responderApi.readEktpNfc();
+      updateResponderFlowSession({
+        nfcScanId: scan.scanId,
+        identity: null,
+        grant: null,
+      });
       setStatus('verified');
       nextStepTimer.current = window.setTimeout(() => setScreen(ROUTES.ocr), NEXT_STEP_DELAY_MS);
     } catch (error) {

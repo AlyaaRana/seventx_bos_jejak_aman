@@ -2,13 +2,13 @@ import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalShellProps {
-  /** Label aksesibilitas dialog. */
+  
   label: string;
   onClose: () => void;
   children: React.ReactNode;
 }
 
-/** Kerangka modal: latar blur, tombol tutup, tutup dengan Esc atau ketuk di luar kartu. */
+
 export const ModalShell: React.FC<ModalShellProps> = ({ label, onClose, children }) => {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

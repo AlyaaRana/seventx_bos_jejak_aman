@@ -5,7 +5,7 @@ import type { PlayableSoundId, SoundId } from '../types';
 
 interface AmbientSoundBarProps {
   sound: SoundId;
-  /** Suara yang menunggu konfirmasi sebelum diputar. */
+  
   pending: PlayableSoundId | null;
   onSelect: (sound: SoundId) => void;
   onConfirm: () => void;

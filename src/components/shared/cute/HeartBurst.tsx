@@ -8,7 +8,7 @@ interface HeartBurstProps {
   particles: readonly HeartParticle[];
 }
 
-/** Lapisan hati lembut yang melayang. Letakkan di dalam elemen berposisi `relative`. */
+
 export const HeartBurst: React.FC<HeartBurstProps> = ({ particles }) => (
   <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-visible">
     {particles.map((particle) => (

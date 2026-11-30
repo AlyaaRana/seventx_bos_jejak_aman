@@ -1,4 +1,4 @@
-// Layar S16 peninjauan bukti ber-watermark read-only lengkap dengan validasi hash SHA-256.
+
 import React, { useEffect, useState } from 'react';
 import { Lock, PlusCircle, ShieldCheck } from 'lucide-react';
 import { useVaultStore } from '../../store/useVaultStore';

@@ -63,7 +63,7 @@ export const SetupPinScreen: React.FC = () => {
   const handleEquals = () => {
     if (isSaved) return;
     if (!isComplete) {
-      // Belum lengkap: goyang pelan sebagai isyarat, tanpa pesan error
+      
       setShake(true);
       window.setTimeout(() => setShake(false), 400);
       return;
@@ -99,7 +99,7 @@ export const SetupPinScreen: React.FC = () => {
         @media (prefers-reduced-motion: reduce) { .sp-pop, .sp-shake, .sp-float, .sp-burst { animation: none; } }
       `}</style>
 
-      {/* Dekorasi lembut */}
+      
       <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#D1FADF]/50 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-24 -left-24 w-64 h-64 bg-[#E9D5FF]/50 rounded-full blur-3xl pointer-events-none" />
 
@@ -112,7 +112,7 @@ export const SetupPinScreen: React.FC = () => {
         <ArrowLeft size={18} strokeWidth={2.4} />
       </button>
 
-      {/* Maskot + gelembung bicara */}
+      
       <div className="relative z-10 mt-4 flex items-center gap-3">
         <div className="sp-float shrink-0 w-16 h-16 rounded-full bg-gradient-to-tr from-[#A7F3D0] to-[#6EE7B7] border-2 border-white shadow-sm p-1.5">
           <img src={smile} alt="" className="w-full h-full object-contain" />
@@ -132,7 +132,7 @@ export const SetupPinScreen: React.FC = () => {
         <strong className="text-purple-700">=</strong>.
       </p>
 
-      {/* Layar kalkulator */}
+      
       <div className="relative z-10 mt-5">
         <div
           className={`rounded-3xl bg-[#1E1B4B] p-3 shadow-[0_12px_30px_rgba(30,27,75,0.25)] flex items-center justify-between gap-3 ${
@@ -196,7 +196,7 @@ export const SetupPinScreen: React.FC = () => {
 
       <div className="flex-1 min-h-3" />
 
-      {/* Keypad */}
+      
       <div className="relative z-10 grid grid-cols-3 gap-2.5">
         {DIGITS.map((num) => (
           <button key={num} type="button" onClick={() => handleKeyPress(num)} className={keyDigit}>

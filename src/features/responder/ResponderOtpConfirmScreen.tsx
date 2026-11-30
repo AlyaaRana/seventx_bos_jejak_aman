@@ -1,5 +1,5 @@
-// Layar langkah 3/3: Simulasi konfirmasi OTP sebelum membuka dashboard pendamping.
-import React, { useCallback, useEffect, useState } from 'react';
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Delete, Mail, ShieldCheck } from 'lucide-react';
 import { useVaultStore } from '../../store/useVaultStore';
 import { ACCESS_GRANT, ROUTES } from './responderData';
@@ -60,6 +60,7 @@ export const ResponderOtpConfirmScreen: React.FC = () => {
   const [isRequesting, setIsRequesting] = useState(Boolean(identity && !otpChallenge));
   const [isVerifying, setIsVerifying] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const otpRequestInFlight = useRef(false);
   const isOtpComplete = otp.length === OTP_LENGTH;
 
   const appendDigit = useCallback(
@@ -70,11 +71,12 @@ export const ResponderOtpConfirmScreen: React.FC = () => {
   const clearOtp = () => setOtp('');
 
   const requestOtp = useCallback(async () => {
-    if (!identity) {
-      setErrorMessage(MISSING_IDENTITY_MESSAGE);
+    if (!identity || otpRequestInFlight.current) {
+      if (!identity) setErrorMessage(MISSING_IDENTITY_MESSAGE);
       return;
     }
 
+    otpRequestInFlight.current = true;
     setIsRequesting(true);
     setErrorMessage(null);
     try {
@@ -88,23 +90,24 @@ export const ResponderOtpConfirmScreen: React.FC = () => {
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Tidak dapat menyiapkan OTP demo.');
     } finally {
+      otpRequestInFlight.current = false;
       setIsRequesting(false);
     }
   }, [identity, updateResponderFlowSession]);
 
-  // Minta OTP otomatis saat layar dibuka, selama belum ada tantangan aktif.
   useEffect(() => {
-    if (identity && !otpChallenge) void requestOtp();
+    if (!identity || otpChallenge) return;
+
+    const timer = window.setTimeout(() => void requestOtp(), 0);
+    return () => window.clearTimeout(timer);
   }, [identity, otpChallenge, requestOtp]);
 
-  // Hitung mundur berjalan terus supaya tombol ulang tetap muncul walau permintaan pertama gagal.
   useEffect(() => {
     if (secondsLeft === 0) return;
     const timer = window.setTimeout(() => setSecondsLeft((seconds) => seconds - 1), 1000);
     return () => window.clearTimeout(timer);
   }, [secondsLeft]);
 
-  // Papan ketik fisik ikut bekerja (berguna saat demo di desktop).
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (/^[0-9]$/.test(event.key)) appendDigit(event.key);
@@ -145,7 +148,7 @@ export const ResponderOtpConfirmScreen: React.FC = () => {
   const submitButton = (
     <Button
       icon={ShieldCheck}
-      disabled={!isOtpComplete || isVerifying || !otpChallenge}
+      disabled={!isOtpComplete || isVerifying || !otpChallenge || !identity}
       onClick={() => void verifyOtp()}
     >
       {isVerifying ? 'Memverifikasi...' : `Berikan izin ${ACCESS_GRANT.durationLabel}`}
@@ -168,7 +171,7 @@ export const ResponderOtpConfirmScreen: React.FC = () => {
         </div>
       </Card>
 
-<section className="my-auto flex flex-col items-center gap-2 text-center">
+      <section className="my-auto flex flex-col items-center gap-2 text-center">
         <h2 className="text-lg font-extrabold">
           {isRequesting ? 'Menyiapkan kode OTP...' : 'Masukkan Kode OTP'}
         </h2>

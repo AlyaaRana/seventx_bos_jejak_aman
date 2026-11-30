@@ -1,4 +1,3 @@
-// Komponen UI bersama untuk seluruh layar alur Pendamping (responder).
 import React from 'react';
 import { BadgeCheck, ChevronLeft, Eye, Lightbulb, LogOut } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -11,28 +10,23 @@ import type { ResponderIdentity } from '../../types/responder';
 import '../../styles/cute-animations.css';
 import './responder-animations.css';
 
-/* -------------------------------------------------------------------------- */
-/* Layout                                                                     */
-/* -------------------------------------------------------------------------- */
+/* ------------------------------------------------------------------ */
+/* Layar                                                               */
+/* ------------------------------------------------------------------ */
 
 interface ResponderScreenProps {
   children: React.ReactNode;
-  /** Header yang menempel di atas dan tidak ikut scroll. */
   header?: React.ReactNode;
-  /** Area aksi yang menempel di bawah layar, misalnya tombol utama. */
   footer?: React.ReactNode;
-  /** Aktifkan scroll vertikal untuk layar yang kontennya panjang. */
+  footerClassName?: string;
   scrollable?: boolean;
 }
 
-/**
- * Kerangka layar: header (opsional), isi, footer (opsional).
- * Container setinggi layar, jadi yang bergulir hanya bagian isi.
- */
 export const ResponderScreen: React.FC<ResponderScreenProps> = ({
   children,
   header,
   footer,
+  footerClassName,
   scrollable = false,
 }) => (
   <MobileContainer className="relative flex h-[100dvh] flex-col overflow-hidden bg-[#F5F0E6] font-sans text-[#2A2438]">
@@ -43,19 +37,30 @@ export const ResponderScreen: React.FC<ResponderScreenProps> = ({
         'flex min-h-0 flex-1 flex-col gap-3 px-5',
         header ? 'pt-1' : 'pt-4',
         footer ? 'pb-3' : 'pb-5',
-        scrollable ? 'overflow-y-auto overscroll-contain [&>*]:shrink-0' : 'overflow-hidden',
+        scrollable
+          ? 'overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0'
+          : 'overflow-hidden',
       )}
     >
       {children}
     </div>
 
-    {footer && <div className="shrink-0 space-y-2 border-t border-[#EAE2D3] px-5 pb-5 pt-3">{footer}</div>}
+    {footer && (
+      <div
+        className={cx(
+          'shrink-0 space-y-2 border-t border-[#EAE2D3] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3',
+          footerClassName,
+        )}
+      >
+        {footer}
+      </div>
+    )}
   </MobileContainer>
 );
 
-/* -------------------------------------------------------------------------- */
-/* Card                                                                       */
-/* -------------------------------------------------------------------------- */
+/* ------------------------------------------------------------------ */
+/* Kartu                                                               */
+/* ------------------------------------------------------------------ */
 
 type CardTone = 'default' | 'neutral' | 'warm' | 'soft';
 
@@ -84,9 +89,9 @@ export const Card: React.FC<CardProps> = ({ children, tone = 'default', classNam
   </section>
 );
 
-/* -------------------------------------------------------------------------- */
-/* Pill                                                                       */
-/* -------------------------------------------------------------------------- */
+/* ------------------------------------------------------------------ */
+/* Pill                                                                */
+/* ------------------------------------------------------------------ */
 
 export type PillTone = 'success' | 'warning' | 'info' | 'neutral';
 
@@ -94,7 +99,7 @@ const PILL_TONES: Record<PillTone, string> = {
   success: 'bg-emerald-100 text-emerald-800',
   warning: 'bg-amber-100 text-amber-800',
   info: 'bg-indigo-100 text-indigo-800',
-  neutral: 'bg-[#EFE9DD] text-[#6B6480]',
+  neutral: 'bg-[#EFE9DD] text-[#5B5468]',
 };
 
 interface PillProps {
@@ -110,17 +115,20 @@ export const Pill: React.FC<PillProps> = ({ children, tone = 'info', icon: Icon 
       PILL_TONES[tone],
     )}
   >
-    {Icon && <Icon size={12} strokeWidth={2.4} />}
+    {Icon && <Icon size={12} strokeWidth={2.4} aria-hidden="true" />}
     {children}
   </span>
 );
 
-/* -------------------------------------------------------------------------- */
-/* Buttons                                                                    */
-/* -------------------------------------------------------------------------- */
+/* ------------------------------------------------------------------ */
+/* Tombol                                                              */
+/* ------------------------------------------------------------------ */
 
-/** Tombol ala tombol fisik: sisi bawah tebal, turun sedikit saat ditekan. */
-const PRESSABLE = 'border border-b-[3px] transition-all duration-100 active:translate-y-[2px] active:border-b';
+const PRESSABLE = [
+  'border border-b-[3px] transition-all duration-100',
+  'active:translate-y-[2px] active:border-b',
+  'outline-none focus-visible:ring-2 focus-visible:ring-[#1E1B4B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F0E6]',
+].join(' ');
 
 type IconButtonTone = 'neutral' | 'warning';
 
@@ -136,32 +144,41 @@ interface IconButtonProps {
   tone?: IconButtonTone;
 }
 
+/** Target sentuh 48 dp sesuai kriteria aksesibilitas. */
 export const IconButton: React.FC<IconButtonProps> = ({ icon: Icon, label, onClick, tone = 'neutral' }) => (
   <button
     type="button"
     aria-label={label}
     onClick={onClick}
     className={cx(
-      'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+      'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl',
       PRESSABLE,
       ICON_BUTTON_TONES[tone],
     )}
   >
-    <Icon size={18} strokeWidth={2.4} />
+    <Icon size={20} strokeWidth={2.4} aria-hidden="true" />
   </button>
 );
 
 type ButtonVariant = 'primary' | 'secondary';
-type ButtonSize = 'md' | 'sm';
+type ButtonSize = 'md' | 'sm' | 'lg';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary: 'border-[#FF7A59] border-b-[#E0603F] bg-[#FF7A59] text-white',
   secondary: 'border-[#EAE2D3] border-b-[#D9CFBC] bg-white text-[#1E1B4B]',
 };
 
+/** md = 48 dp (standar), lg = 56 dp (aksi utama), sm = 40 dp (aksi sekunder kecil). */
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  md: 'h-12 w-full rounded-2xl',
-  sm: 'h-10 rounded-xl px-4',
+  md: 'h-12 w-full rounded-2xl text-[14px]',
+  sm: 'h-10 rounded-xl px-4 text-[13px]',
+  lg: 'h-14 w-full rounded-[20px] text-[16px]',
+};
+
+const BUTTON_ICON_SIZES: Record<ButtonSize, number> = {
+  sm: 15,
+  md: 17,
+  lg: 20,
 };
 
 interface ButtonProps {
@@ -186,28 +203,28 @@ export const Button: React.FC<ButtonProps> = ({
     onClick={onClick}
     disabled={disabled}
     className={cx(
-      'flex items-center justify-center gap-2 text-[13px] font-bold',
+      'flex items-center justify-center gap-2 font-bold',
       PRESSABLE,
       'disabled:pointer-events-none disabled:opacity-50',
       BUTTON_VARIANTS[variant],
       BUTTON_SIZES[size],
     )}
   >
-    {Icon && <Icon size={size === 'md' ? 17 : 15} />}
+    {Icon && <Icon size={BUTTON_ICON_SIZES[size]} aria-hidden="true" />}
     <span>{children}</span>
   </button>
 );
 
-/* -------------------------------------------------------------------------- */
-/* Header                                                                     */
-/* -------------------------------------------------------------------------- */
+/* ------------------------------------------------------------------ */
+/* Header                                                              */
+/* ------------------------------------------------------------------ */
 
 interface ResponderHeaderProps {
   title: string;
   /** Teks kecil di atas judul. */
   eyebrow?: string;
   onBack: () => void;
-  /** Slot di kanan header. */
+  /** Elemen di sisi kanan (mis. Pill). */
   right?: React.ReactNode;
 }
 
@@ -216,7 +233,9 @@ export const ResponderHeader: React.FC<ResponderHeaderProps> = ({ title, eyebrow
     <IconButton icon={ChevronLeft} label="Kembali" onClick={onBack} />
 
     <div className="min-w-0 flex-1 leading-tight">
-      {eyebrow && <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8A8197]">{eyebrow}</p>}
+      {eyebrow && (
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#6B6480]">{eyebrow}</p>
+      )}
       <h1 className="truncate text-[18px] font-extrabold tracking-tight">{title}</h1>
     </div>
 
@@ -224,11 +243,10 @@ export const ResponderHeader: React.FC<ResponderHeaderProps> = ({ title, eyebrow
   </header>
 );
 
-/* -------------------------------------------------------------------------- */
-/* Content blocks                                                             */
-/* -------------------------------------------------------------------------- */
+/* ------------------------------------------------------------------ */
+/* Bantuan                                                             */
+/* ------------------------------------------------------------------ */
 
-/** Gelembung ucapan dari maskot. Dipakai untuk petunjuk singkat di setiap langkah. */
 export const HelperBubble: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="flex items-end gap-2.5">
     <div className="flex h-10 w-10 shrink-0 -rotate-3 items-center justify-center rounded-2xl bg-white p-1.5">
@@ -250,12 +268,12 @@ interface TipsCardProps {
 export const TipsCard: React.FC<TipsCardProps> = ({ title, tips }) => (
   <Card tone="neutral" className="space-y-2 py-3">
     <p className="flex items-center gap-1.5 text-[13px] font-extrabold">
-      <Lightbulb size={14} className="text-amber-500" />
+      <Lightbulb size={14} className="text-amber-500" aria-hidden="true" />
       {title}
     </p>
     <ul className="space-y-1.5">
       {tips.map((tip) => (
-        <li key={tip} className="flex items-start gap-2 text-[12px] leading-snug text-[#7B7389]">
+        <li key={tip} className="flex items-start gap-2 text-[12px] leading-snug text-[#5B5468]">
           <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF9B7A]" />
           {tip}
         </li>
@@ -264,10 +282,13 @@ export const TipsCard: React.FC<TipsCardProps> = ({ title, tips }) => (
   </Card>
 );
 
+/* ------------------------------------------------------------------ */
+/* Pratinjau bukti                                                     */
+/* ------------------------------------------------------------------ */
+
 interface WatermarkedPreviewProps {
-  /** Teks watermark yang diulang secara diagonal. */
+  /** Teks watermark yang diulang di atas pratinjau. */
   watermark: string;
-  /** Tinggi atau ukuran kotak, mis. `h-44`. */
   className?: string;
   children: React.ReactNode;
 }
@@ -291,16 +312,15 @@ export const WatermarkedPreview: React.FC<WatermarkedPreviewProps> = ({ watermar
   </div>
 );
 
-/* -------------------------------------------------------------------------- */
-/* Identity                                                                   */
-/* -------------------------------------------------------------------------- */
+/* ------------------------------------------------------------------ */
+/* Kartu identitas pendamping                                          */
+/* ------------------------------------------------------------------ */
 
 interface ResponderIdentityCardProps {
   onExit: () => void;
   identity?: Pick<ResponderIdentity, 'initials' | 'name' | 'institution' | 'caseId'>;
 }
 
-/** Kartu sapaan di dashboard: siapa yang masuk, dari lembaga mana, dan untuk kasus apa. */
 export const ResponderIdentityCard: React.FC<ResponderIdentityCardProps> = ({ onExit, identity = RESPONDER }) => {
   const { text: greeting, icon: GreetingIcon, tone } = getDayGreeting(new Date().getHours());
 
@@ -317,14 +337,14 @@ export const ResponderIdentityCard: React.FC<ResponderIdentityCardProps> = ({ on
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1 text-[12px] font-semibold text-[#7B7389]">
-            <GreetingIcon size={13} className={tone} />
+          <p className="flex items-center gap-1 text-[12px] font-semibold text-[#5B5468]">
+            <GreetingIcon size={13} className={tone} aria-hidden="true" />
             {greeting}
           </p>
           <h1 className="truncate text-lg font-extrabold leading-tight tracking-tight">
             Halo, Kak {getFirstName(identity.name)}
           </h1>
-          <p className="truncate text-[12px] text-[#7B7389]">
+          <p className="truncate text-[12px] text-[#5B5468]">
             {identity.institution} · Kasus {identity.caseId}
           </p>
         </div>
@@ -340,7 +360,7 @@ export const ResponderIdentityCard: React.FC<ResponderIdentityCardProps> = ({ on
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-[#EAE2D3] pt-3">
-        <p className="min-w-0 truncate text-[12px] text-[#7B7389]">Terima kasih sudah mendampingi.</p>
+        <p className="min-w-0 truncate text-[12px] text-[#5B5468]">Terima kasih sudah mendampingi.</p>
         <button
           type="button"
           onClick={onExit}
@@ -350,7 +370,7 @@ export const ResponderIdentityCard: React.FC<ResponderIdentityCardProps> = ({ on
             ICON_BUTTON_TONES.warning,
           )}
         >
-          <LogOut size={12} />
+          <LogOut size={12} aria-hidden="true" />
           Keluar
         </button>
       </div>

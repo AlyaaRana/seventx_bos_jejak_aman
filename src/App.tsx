@@ -25,6 +25,7 @@ import { ResponderOcrScanScreen } from './features/responder/ResponderOcrScanScr
 import { ResponderOtpConfirmScreen } from './features/responder/ResponderOtpConfirmScreen';
 import { ResponderDashboardScreen } from './features/responder/ResponderDashboardScreen';
 import { ResponderEvidenceReviewScreen } from './features/responder/ResponderEvidenceReviewScreen';
+import { ResponderCaseSummaryScreen } from './features/responder/ResponderCaseSummaryScreen';
 
 import { HelpCenterScreen } from './features/help/HelpCenterScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
@@ -37,6 +38,7 @@ const RESPONDER_ROUTES: ScreenRoute[] = [
   's13-responder-otp',
   's15-responder-dashboard',
   's16-evidence-review',
+  's17-responder-case-summary',
 ];
 
 export const App: React.FC = () => {
@@ -86,6 +88,8 @@ export const App: React.FC = () => {
         return <ResponderDashboardScreen />;
       case 's16-evidence-review':
         return <ResponderEvidenceReviewScreen />;
+      case 's17-responder-case-summary':
+        return <ResponderCaseSummaryScreen />;
       case 's18-help-center':
         return <HelpCenterScreen />;
       case 's19-settings':

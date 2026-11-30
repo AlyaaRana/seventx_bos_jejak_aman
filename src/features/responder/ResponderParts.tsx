@@ -1,11 +1,11 @@
-// Komponen visual kecil khusus alur pendamping: denyut NFC, bingkai pindai, dan baris data terisi.
+
 import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cx } from './responderUtils';
 import './responder-animations.css';
 
-/** Sudut-sudut bingkai pemindai. */
+
 const FRAME_CORNERS = [
   'left-3 top-3 rounded-tl-2xl border-l-[3px] border-t-[3px]',
   'right-3 top-3 rounded-tr-2xl border-r-[3px] border-t-[3px]',
@@ -18,7 +18,7 @@ interface ScanFrameProps {
   children: React.ReactNode;
 }
 
-/** Bingkai bidik dengan garis pindai yang bergerak saat `isScanning`. */
+
 export const ScanFrame: React.FC<ScanFrameProps> = ({ isScanning, children }) => (
   <div className="relative overflow-hidden rounded-3xl bg-purple-50/60 p-6 ring-1 ring-purple-100">
     {FRAME_CORNERS.map((corner) => (
@@ -39,11 +39,11 @@ interface DataFieldProps {
   label: string;
   value: string;
   mono?: boolean;
-  /** Urutan tampil, untuk jeda animasi bertahap. */
+  
   index?: number;
 }
 
-/** Satu baris data yang sudah terisi otomatis, muncul bertahap. */
+
 export const DataField: React.FC<DataFieldProps> = ({ icon: Icon, label, value, mono = false, index = 0 }) => (
   <div
     className="rp-reveal flex items-center gap-3 rounded-2xl border border-purple-100 bg-white p-3"

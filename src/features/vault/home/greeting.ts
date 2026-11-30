@@ -3,11 +3,11 @@ import { Moon, Sun, Sunset, type LucideIcon } from 'lucide-react';
 export interface Greeting {
   text: string;
   icon: LucideIcon;
-  /** Kelas warna ikon. */
+  
   tone: string;
 }
 
-/** Sapaan sesuai jam, supaya Home terasa menyapa orangnya, bukan sekadar menampilkan menu. */
+
 export const getGreeting = (date: Date = new Date()): Greeting => {
   const hour = date.getHours();
 
