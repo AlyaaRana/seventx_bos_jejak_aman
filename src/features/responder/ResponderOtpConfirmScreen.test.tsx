@@ -76,7 +76,7 @@ describe('ResponderOtpConfirmScreen', () => {
 
     render(<ResponderOtpConfirmScreen />);
 
-    expect(screen.getByText('Kode OTP Aktif: 899600')).toBeTruthy();
+    expect(screen.queryByText('Kode OTP Aktif: 899600')).toBeNull();
     expect(requestConsentOtpMock).not.toHaveBeenCalled();
   });
 });

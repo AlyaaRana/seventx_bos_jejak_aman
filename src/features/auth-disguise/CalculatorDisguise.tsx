@@ -36,7 +36,7 @@ export const CalculatorDisguise: React.FC = () => {
       return;
     }
 
-    const nextExpr = expression === '0' ? val : expression + val;
+    const nextExpr = expression + val;
     setExpression(nextExpr);
     setDisplay(nextExpr);
   };
@@ -73,8 +73,9 @@ export const CalculatorDisguise: React.FC = () => {
           return (
             <button
               key={btn}
+              type="button"
               onClick={() => handleInput(btn === '÷' ? '/' : btn === '×' ? '*' : btn)}
-              className={`min-h-[64px] rounded-2xl text-2xl font-semibold transition-all active:scale-95 ${
+              className={`min-h-[64px] touch-manipulation cursor-pointer rounded-2xl text-2xl font-semibold transition-all active:scale-95 ${
                 isZero ? 'col-span-2 text-left pl-7' : ''
               } ${
                 isOp

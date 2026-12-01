@@ -3,7 +3,6 @@ import { Home } from 'lucide-react';
 import { getGreeting } from '../greeting';
 
 interface HomeHeaderProps {
-  
   name?: string;
 }
 

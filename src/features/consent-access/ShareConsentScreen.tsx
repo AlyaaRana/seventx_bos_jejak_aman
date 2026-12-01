@@ -374,10 +374,10 @@ export const ShareConsentScreen: React.FC = () => {
       <footer className="relative z-10 grid grid-cols-5 gap-2.5 pt-3.5">
         <button
           type="button"
-          onClick={() => setScreen("s11-access-history")}
+          onClick={() => setScreen(otpStep ? "s04-vault-home" : "s11-access-history")}
           className="col-span-2 h-12 rounded-2xl bg-white/90 hover:bg-purple-50/80 border border-purple-200/80 text-xs font-extrabold text-purple-900 transition-all active:scale-95"
         >
-          Batal
+          {otpStep ? "Kembali ke beranda" : "Batal"}
         </button>
 
         <button

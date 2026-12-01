@@ -182,11 +182,6 @@ export const ResponderOtpConfirmScreen: React.FC = () => {
           <Mail size={13} />
           {otpChallenge?.maskedEmail ?? 'Menyiapkan alamat tujuan...'}
         </span>
-        {otpChallenge?.previewCode && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1 text-[12px] font-extrabold text-emerald-800">
-            Kode OTP Aktif: {otpChallenge.previewCode}
-          </span>
-        )}
         {displayError && (
           <p role="alert" className="text-[12px] font-semibold text-rose-700">
             {displayError}

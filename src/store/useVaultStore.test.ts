@@ -57,6 +57,9 @@ describe('useVaultStore', () => {
       otpChallenge,
     });
 
+    useVaultStore.getState().setScreen('s04-vault-home');
+    expect(useVaultStore.getState().responderFlowSession.otpChallenge).toEqual(otpChallenge);
+
     useVaultStore.getState().setRole('responder');
 
     expect(useVaultStore.getState().responderFlowSession).toEqual({
