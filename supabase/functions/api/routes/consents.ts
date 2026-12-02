@@ -10,8 +10,6 @@ consentRoutes.post("/otp/request", requireRole("victim"), async (c) => {
   const user = c.get("user");
   const { caseId, granteeId, durationHours = 168 } = await c.req.json();
 
-  
-
   if (!caseId || !granteeId) {
     return c.json({ error: "caseId and granteeId are required" }, 400);
   }
@@ -29,7 +27,45 @@ consentRoutes.post("/otp/request", requireRole("victim"), async (c) => {
   }
 
   const resolvedGranteeUserId = responderVerif.user_id;
+  const resendApiKey = Deno.env.get("RESEND_API_KEY");
+  const isDemoAccount = user.email === "maya@demo.id";
 
+  // 1. Cek dulu apakah sudah ada OTP aktif yang belum expired
+  const { data: existingPending } = await supabaseAdmin
+    .from("access_grants")
+    .select("id, otp_expires_at")
+    .eq("case_id", caseId)
+    .eq("victim_id", user.id)
+    .eq("grantee_id", resolvedGranteeUserId)
+    .eq("status", "pending_otp")
+    .gt("otp_expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (existingPending) {
+    let existingPreview: string | undefined = undefined;
+    if (!resendApiKey || isDemoAccount) {
+      const { data: auditRow } = await supabaseAdmin
+        .from("audit_logs")
+        .select("metadata")
+        .eq("target_table", "access_grants")
+        .eq("target_id", existingPending.id)
+        .eq("action", "CONSENT_OTP_REQUESTED")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      existingPreview = (auditRow?.metadata as Record<string, string> | null)?.demo_otp;
+    }
+
+    return c.json({
+      grantId: existingPending.id,
+      otpExpiresAt: existingPending.otp_expires_at,
+      demoOtpPreview: existingPreview,
+    });
+  }
+
+  // 2. Kalau belum ada, baru buat OTP baru
   const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
   const otpHash = await sha256Hex(otpCode);
   const otpExpiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
@@ -51,28 +87,6 @@ consentRoutes.post("/otp/request", requireRole("victim"), async (c) => {
   if (error) {
     return c.json({ error: error.message }, 500);
   }
-
-  const { data: existingPending } = await supabaseAdmin
-    .from("access_grants")
-    .select("id, otp_expires_at")
-    .eq("case_id", caseId)
-    .eq("victim_id", user.id)
-    .eq("grantee_id", resolvedGranteeUserId)
-    .eq("status", "pending_otp")
-    .gt("otp_expires_at", new Date().toISOString())
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (existingPending) {
-    return c.json({
-      grantId: existingPending.id,
-      otpExpiresAt: existingPending.otp_expires_at,
-    });
-  }
-
-const resendApiKey = Deno.env.get("RESEND_API_KEY");
-  const isDemoAccount = user.email === "maya@demo.id";
 
   if (resendApiKey && !isDemoAccount) {
     await fetch("https://api.resend.com/emails", {
@@ -97,14 +111,13 @@ const resendApiKey = Deno.env.get("RESEND_API_KEY");
     action: "CONSENT_OTP_REQUESTED",
     targetTable: "access_grants",
     targetId: grant.id,
+    metadata: !resendApiKey || isDemoAccount ? { demo_otp: otpCode } : {},
   });
 
   return c.json({
     grantId: grant.id,
     otpExpiresAt,
     demoOtpPreview: !resendApiKey || isDemoAccount ? otpCode : undefined,
-
-    
   });
 });
 
@@ -123,7 +136,15 @@ consentRoutes.post("/otp/verify", requireRole("victim"), async (c) => {
     .eq("victim_id", user.id)
     .maybeSingle();
 
-  if (!grant || grant.status !== "pending_otp") {
+  if (!grant) {
+    return c.json({ error: "Invalid consent request state" }, 400);
+  }
+
+  if (grant.status === "active") {
+    return c.json({ data: grant });
+  }
+
+  if (grant.status !== "pending_otp") {
     return c.json({ error: "Invalid consent request state" }, 400);
   }
 
