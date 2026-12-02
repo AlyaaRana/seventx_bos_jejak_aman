@@ -14,6 +14,7 @@ caseRoutes.get("/:caseId/evidence", requireRole("responder"), async (c) => {
     .select("status")
     .eq("user_id", user.id)
     .eq("status", "verified")
+    .limit(1)
     .maybeSingle();
 
   if (!verification) {
@@ -27,6 +28,8 @@ caseRoutes.get("/:caseId/evidence", requireRole("responder"), async (c) => {
     .eq("grantee_id", user.id)
     .eq("status", "active")
     .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1)
     .maybeSingle();
 
   if (!grant) {

@@ -55,10 +55,12 @@ responderRoutes.post("/identity/ocr", requireRole("responder"), async (c) => {
 responderRoutes.get("/dashboard", requireRole("responder"), async (c) => {
   const user = c.get("user");
 
-  const { data: verification } = await supabaseAdmin
+const { data: verification } = await supabaseAdmin
     .from("responder_verifications")
     .select("*, partner_institutions(name, institution_type)")
     .eq("user_id", user.id)
+    .eq("status", "verified")
+    .limit(1)
     .maybeSingle();
 
   const { data: grants } = await supabaseAdmin
