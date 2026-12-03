@@ -31,7 +31,7 @@ const DURATION_OPTIONS: ReadonlyArray<{
 ];
 
 export const ShareConsentScreen: React.FC = () => {
-  const { setRole, setScreen, secretPin, updateResponderFlowSession } = useVaultStore();
+  const { setScreen, secretPin, updateResponderFlowSession } = useVaultStore();
 
   const [responder, setResponder] = useState<VerifiedResponderOption | null>(
     null,
@@ -98,11 +98,6 @@ export const ShareConsentScreen: React.FC = () => {
   const handleSubmitConsent = async () => {
     setErrorMsg("");
 
-    if (otpStep) {
-      setRole("responder");
-      return;
-    }
-
     if (pin.length < 6) {
       setErrorMsg("Masukkan minimal 6 digit PIN persetujuan.");
       return;
@@ -143,7 +138,7 @@ export const ShareConsentScreen: React.FC = () => {
     }
   };
 
-  const isSubmitDisabled = isSubmitting || (!otpStep && pin.length < 6);
+  const isSubmitDisabled = isSubmitting || pin.length < 6;
   const responderName = responder?.full_name_extracted || "Raka (LBH)";
   const institutionName =
     responder?.partner_institutions?.name || "LBH APIK & Mitra Psikolog";
@@ -175,8 +170,6 @@ export const ShareConsentScreen: React.FC = () => {
               Akses baca-saja berbatas waktu. Kendali penuh ada di tanganmu.
             </p>
           </div>
-
-          
         </header>
 
         <section
@@ -367,31 +360,38 @@ export const ShareConsentScreen: React.FC = () => {
               {errorMsg}
             </p>
           )}
-
         </section>
       </div>
 
       <footer className="relative z-10 grid grid-cols-5 gap-2.5 pt-3.5">
-        <button
-          type="button"
-          onClick={() => setScreen(otpStep ? "s04-vault-home" : "s11-access-history")}
-          className="col-span-2 h-12 rounded-2xl bg-white/90 hover:bg-purple-50/80 border border-purple-200/80 text-xs font-extrabold text-purple-900 transition-all active:scale-95"
-        >
-          {otpStep ? "Kembali ke beranda" : "Batal"}
-        </button>
+        {otpStep ? (
+          <button
+            type="button"
+            onClick={() => setScreen("s04-vault-home")}
+            className="col-span-5 h-12 rounded-2xl bg-gradient-to-r from-[#FF7E62] to-[#FF5E42] text-white text-xs font-extrabold shadow-[0_8px_20px_rgba(255,107,80,0.3)] transition-all active:scale-[0.98]"
+          >
+            Kembali ke beranda
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setScreen("s11-access-history")}
+              className="col-span-2 h-12 rounded-2xl bg-white/90 hover:bg-purple-50/80 border border-purple-200/80 text-xs font-extrabold text-purple-900 transition-all active:scale-95"
+            >
+              Batal
+            </button>
 
-        <button
-          type="button"
-          disabled={isSubmitDisabled}
-          onClick={() => void handleSubmitConsent()}
-          className="col-span-3 h-12 rounded-2xl bg-gradient-to-r from-[#FF7E62] to-[#FF5E42] text-white text-xs font-extrabold shadow-[0_8px_20px_rgba(255,107,80,0.3)] disabled:opacity-40 disabled:shadow-none transition-all active:scale-[0.98]"
-        >
-          {isSubmitting
-            ? "Memproses..."
-            : otpStep
-              ? "Lanjut ke verifikasi pendamping"
-              : "Kirim Izin Aman"}
-        </button>
+            <button
+              type="button"
+              disabled={isSubmitDisabled}
+              onClick={() => void handleSubmitConsent()}
+              className="col-span-3 h-12 rounded-2xl bg-gradient-to-r from-[#FF7E62] to-[#FF5E42] text-white text-xs font-extrabold shadow-[0_8px_20px_rgba(255,107,80,0.3)] disabled:opacity-40 disabled:shadow-none transition-all active:scale-[0.98]"
+            >
+              {isSubmitting ? "Memproses..." : "Kirim Izin Aman"}
+            </button>
+          </>
+        )}
       </footer>
     </MobileContainer>
   );

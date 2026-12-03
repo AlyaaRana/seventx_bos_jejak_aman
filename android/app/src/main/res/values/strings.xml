@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Jejak Aman</string>
+    <string name="title_activity_main">Jejak Aman</string>
+    <string name="package_name">id.jejakaman.app</string>
+    <string name="custom_url_scheme">id.jejakaman.app</string>
+</resources>

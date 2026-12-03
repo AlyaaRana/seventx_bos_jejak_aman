@@ -35,7 +35,6 @@ const INITIAL_FIELDS: SummaryFields = {
   core: DEMO_SUMMARY.core,
 };
 
-/* ---------- Mascot & Animation ---------- */
 
 const MASCOT_CSS = `
 @keyframes ms-float {
